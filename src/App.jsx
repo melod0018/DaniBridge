@@ -449,13 +449,8 @@ export function App() {
           isTeacher={isTeacher && teacherMode === 'full'}
           isTeacherSimulating={isTeacher && teacherMode === 'simulate'}
           onTeacherQuickBuild={handleCompleteLesson}
-          studentTestAccept={!isTeacher && studentTestAccept}
-          onStudentQuickAccept={() => activeLesson && handleCompleteLesson(activeLesson)}
-          studentTestJump={!isTeacher && studentTestJump}
-          onStudentJumpComplete={(lesson) => {
-            setSelectedLesson(null);
-            completeUpToLesson(lesson.id);
-          }}
+          studentTestAccept={false}
+          studentTestJump={false}
           onCenteredLevelChange={setViewedLevelId}
           getLessonStatus={getLessonStatus}
           getCrossingStats={getCrossingStats}
@@ -527,7 +522,7 @@ export function App() {
       <LessonModal
         lesson={modalLesson}
         isCompleted={modalLesson ? getLessonStatus(modalLesson.id) === 'completed' : false}
-        canCompleteLesson={isTeacher || studentTestAccept}
+        canCompleteLesson={isTeacher}
         completedActivityIds={modalLesson ? completedActivities[modalLesson.id] || [] : []}
         onCompleteActivity={markActivityCompleted}
         onClose={() => setModalLesson(null)}

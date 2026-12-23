@@ -56,7 +56,7 @@ export function LoginScreen({
     if (onVerifyDirector(dirCode, dirPass)) {
       setDirectorAuthed(true);
     } else {
-      setDirError('Credenciales de director inválidas. (Demo: DIR-2026 / admin2026)');
+      setDirError('Credenciales de director inválidas.');
     }
   };
 
@@ -186,30 +186,6 @@ export function LoginScreen({
                 <span>{mode === 'teacher' ? 'Entrar como Profesor' : 'Entrar a DaniBridge'}</span>
                 <ArrowRight size={16} />
               </button>
-
-              <div className="db-demo-box">
-                <span className="db-demo-box__label">
-                  <Sparkles size={13} /> Acceso rápido de prueba:
-                </span>
-                <div className="db-demo-chips">
-                  {(mode === 'teacher' ? teacherAccounts : studentAccounts)
-                    .slice(0, 3)
-                    .map((acc) => (
-                      <button
-                        key={acc.code}
-                        type="button"
-                        className="db-demo-chip"
-                        onClick={() => {
-                          setCode(acc.code);
-                          setPassword(acc.password);
-                          setError('');
-                        }}
-                      >
-                        <strong>{acc.code}</strong> · {acc.name}
-                      </button>
-                    ))}
-                </div>
-              </div>
             </form>
           ) : !directorAuthed ? (
             <form className="db-form" onSubmit={handleDirectorLogin}>
@@ -222,7 +198,7 @@ export function LoginScreen({
                 <span>Código de director</span>
                 <input
                   type="text"
-                  placeholder="DIR-2026"
+                  placeholder="Ingresa tu código de director"
                   value={dirCode}
                   onChange={(e) => setDirCode(e.target.value)}
                   required
@@ -233,7 +209,7 @@ export function LoginScreen({
                 <span>Contraseña</span>
                 <input
                   type="password"
-                  placeholder="admin2026"
+                  placeholder="••••••••"
                   value={dirPass}
                   onChange={(e) => setDirPass(e.target.value)}
                   required
@@ -246,10 +222,6 @@ export function LoginScreen({
                 <span>Abrir panel de códigos</span>
                 <ArrowRight size={16} />
               </button>
-
-              <p className="db-dir-hint">
-                Credenciales de prueba: <code>DIR-2026</code> / <code>admin2026</code>
-              </p>
             </form>
           ) : (
             <div className="db-director-panel">

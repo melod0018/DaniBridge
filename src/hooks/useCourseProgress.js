@@ -7,7 +7,7 @@ import {
   INITIAL_COMPLETED_IDS,
 } from '../data/courseData';
 
-const STORAGE_KEY = 'danibridge_progress_v1';
+const STORAGE_KEY = 'danibridge_progress_v2';
 
 function loadInitialState() {
   try {
@@ -30,7 +30,7 @@ function loadInitialState() {
     completedIds: [...INITIAL_COMPLETED_IDS],
     playedAnimations: [...INITIAL_COMPLETED_IDS],
     completedActivities: {},
-    streak: 5,
+    streak: 0,
   };
 }
 

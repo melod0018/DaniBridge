@@ -96,53 +96,9 @@ export function BottomBar({
             )}
           </div>
         ) : (
-          <>
-            <span className="db-kbd-hint">
-              Arrastra o usa rueda · <kbd>←</kbd> <kbd>→</kbd> · <kbd>Espacio</kbd> Mi clase
-            </span>
-            {onToggleStudentTestAccept && (
-              <button
-                type="button"
-                className={`db-reset-btn ${studentTestAccept ? 'db-reset-btn--active' : ''}`}
-                onClick={onToggleStudentTestAccept}
-                title="Activar o desactivar modo prueba para aceptar clases y ver caminar al personaje"
-              >
-                <CheckCircle2 size={12} />
-                <span>{studentTestAccept ? 'Prueba: Aceptar ON' : 'Prueba: Aceptar clase'}</span>
-              </button>
-            )}
-            {onToggleStudentTestJump && (
-              <button
-                type="button"
-                className={`db-reset-btn ${studentTestJump ? 'db-reset-btn--active' : ''}`}
-                onClick={onToggleStudentTestJump}
-                title="Activar modo prueba: haz clic en cualquier círculo para completar esa clase y todas las anteriores"
-              >
-                <FastForward size={12} />
-                <span>{studentTestJump ? 'Prueba: Completar ON' : 'Prueba: Completar hasta aquí'}</span>
-              </button>
-            )}
-            {onToggleFog && (
-              <button
-                type="button"
-                className={`db-reset-btn ${fogCleared ? 'db-reset-btn--active' : ''}`}
-                onClick={onToggleFog}
-                title="Despejar o activar la neblina de niveles futuros"
-              >
-                {fogCleared ? <EyeOff size={12} /> : <Eye size={12} />}
-                <span>{fogCleared ? 'Activar neblina' : 'Despejar neblina'}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              className="db-reset-btn"
-              onClick={onResetProgress}
-              title="Reiniciar al estado inicial de prueba (Crossing 1 completo, Crossing 2 en Clase 4)"
-            >
-              <RotateCcw size={12} />
-              <span>Reiniciar demo</span>
-            </button>
-          </>
+          <span className="db-kbd-hint">
+            Arrastra o usa rueda · <kbd>←</kbd> <kbd>→</kbd> · <kbd>Espacio</kbd> Mi clase
+          </span>
         )}
       </div>
     </footer>

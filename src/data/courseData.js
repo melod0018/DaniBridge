@@ -376,17 +376,11 @@ export function getLessonIdsForLevel(levelId) {
 }
 
 /**
- * Estado inicial de prueba:
- * - Starter Kit · Crossing 1: 100% completado (c1-l1 .. c1-l10)
- * - Starter Kit · Crossing 2: Clases 1 a 3 completadas (c2-l1 .. c2-l3), Clase 4 activa
- * - Starter Kit · Crossing 3 y 4: futuros (blueprint blanco)
- * - A1, A2, B1, B2: cubiertos por Neblina de Desbloqueo hasta completar el nivel anterior
+ * Estado inicial real para estudiantes nuevos:
+ * - Starter Kit · Crossing 1 · Clase 1 comienza "En construcción" (0 clases completadas).
+ * - A1, A2, B1, B2: cubiertos por Neblina de Desbloqueo hasta completar el nivel anterior.
  */
-export const INITIAL_COMPLETED_IDS = [
-  'c1-l1', 'c1-l2', 'c1-l3', 'c1-l4', 'c1-l5',
-  'c1-l6', 'c1-l7', 'c1-l8', 'c1-l9', 'c1-l10',
-  'c2-l1', 'c2-l2', 'c2-l3',
-];
+export const INITIAL_COMPLETED_IDS = [];
 
 export const DEFAULT_USER_PROFILE = {
   name: 'Dani',
