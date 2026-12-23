@@ -199,6 +199,7 @@ export function BridgeMap({
   }, [selectedLesson, isAnimating, crossings, camera]);
 
   const translateX = -camera.cameraX * camera.scale;
+  const translateY = -camera.cameraY * camera.scale;
 
   return (
     <main
@@ -213,7 +214,7 @@ export function BridgeMap({
         style={{
           width: `${totalWorldWidth * camera.scale}px`,
           height: `${WORLD_HEIGHT * camera.scale}px`,
-          transform: `translate3d(${translateX}px, 0, 0)`,
+          transform: `translate3d(${translateX}px, ${translateY}px, 0)`,
         }}
       >
         <svg
@@ -266,6 +267,20 @@ export function BridgeMap({
             🔨 <strong>Modo Simulación Profesor:</strong> haz clic directo en el círculo ámbar activo para construir el puente tramo a tramo.
           </span>
         </div>
+      )}
+
+      {/* Botón discreto para volver al 100% cuando el usuario hace pinch-to-zoom */}
+      {camera.zoom > 1.05 && (
+        <button
+          type="button"
+          className="db-zoom-reset-pill"
+          data-camera-ignore="true"
+          onClick={camera.resetZoom}
+          title="Restablecer zoom al 100%"
+        >
+          <span>{Math.round(camera.zoom * 100)}%</span>
+          <small>· Restablecer</small>
+        </button>
       )}
 
       {/* Banner cuando está encendido el modo prueba "Completar hasta aquí" */}
