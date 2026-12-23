@@ -6616,9 +6616,17 @@ button {
   }
 
   .db-avatar-stage {
+    width: 172px;
     height: 158px;
     min-height: 145px;
     border-radius: 12px;
+    margin: 0 auto;
+  }
+
+  .db-avatar-stage__scene {
+    width: 122px;
+    height: 152px;
+    margin-top: 2px;
   }
 
   .db-studio__actions,
@@ -6709,22 +6717,30 @@ button {
   transform: translateX(-50%) translateY(-1px);
 }
 
-/* --- MODO VERTICAL (PORTRAIT) PARA TELÉFONOS Y TABLETS --- */
+/* --- MODO VERTICAL (PORTRAIT) PARA TELÉFONOS Y TABLETS: TODAS LAS FUNCIONES VISIBLES --- */
 @media (orientation: portrait) and (max-width: 1024px) {
   .db-topbar {
     height: auto;
-    min-height: 48px;
-    padding: 6px 10px;
+    min-height: 50px;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .db-topbar__left,
+  .db-topbar__right {
     flex-wrap: wrap;
     gap: 6px;
   }
 
   .db-brand {
-    font-size: 15px;
+    font-size: 15.5px;
   }
 
+  /* Mantener visible el progreso del Crossing también en vertical */
   .db-progress-mini {
-    display: none;
+    display: flex;
+    min-width: 118px;
   }
 
   .db-nav {
@@ -6732,21 +6748,32 @@ button {
     width: 100%;
     justify-content: space-between;
     gap: 4px;
-    padding-top: 4px;
+    padding-top: 6px;
     border-top: 1px solid rgba(148, 163, 184, 0.14);
   }
 
   .db-nav__item {
     flex: 1;
     justify-content: center;
-    padding: 5px 6px;
+    padding: 6px 6px;
     font-size: 11.5px;
     gap: 4px;
+    white-space: nowrap;
   }
 
   .db-bottombar {
-    height: 34px;
-    padding: 0 10px;
+    height: auto;
+    min-height: 36px;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .db-bottombar__left,
+  .db-bottombar__right,
+  .db-teacher-bar {
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .db-camera-controls {
@@ -6765,6 +6792,8 @@ button {
   .db-crossing-switcher {
     padding: 4px 8px;
     gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .db-crossing-switcher__item {
@@ -6780,7 +6809,7 @@ button {
   }
 
   .db-auth-card {
-    width: min(460px, 100%);
+    width: min(480px, 100%);
     grid-template-columns: 1fr;
     margin: auto 0;
   }
@@ -6798,32 +6827,95 @@ button {
     padding: 18px 16px;
   }
 
-  /* Armario de avatar en vertical: personaje arriba, opciones abajo */
+  /* Armario de avatar en vertical:
+     - Interfaz a tamaño normal y cómodo (NO reducida)
+     - SOLO el cuadrado del personaje con su fondo más pequeño y cuerpo completo visible */
   .db-studio {
-    padding: 8px;
+    padding: 10px;
     overflow-y: auto;
+    align-items: flex-start;
   }
 
   .db-studio__shell {
     grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 10px;
+    gap: 12px;
+    padding: 12px;
     max-height: none;
+    height: auto;
+  }
+
+  .db-studio__preview {
+    align-items: center;
   }
 
   .db-avatar-stage {
-    height: 200px;
+    width: 224px;
+    height: 224px;
+    margin: 0 auto;
+    border-radius: 18px;
   }
 
-  .db-vcard-grid {
-    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-    gap: 6px;
+  .db-avatar-stage__scene {
+    width: 172px;
+    height: 214px;
+    margin-top: 4px;
   }
 
-  /* Modal y Hub Radial adaptados a pantalla vertical sin desbordar */
+  /* Vistas Hub: Práctica inteligente y Mi Baúl de Palabras */
+  .db-hub {
+    padding: 14px 12px 24px;
+    overflow-y: auto;
+  }
+
+  .db-hub__header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .db-vocab-toolbar,
+  .db-vocab-filters {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .db-vocab-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  /* Modal de clase, Hub Radial, Repaso, Mapa de palabras, En contexto, Vocabulario y Juegos */
+  .db-modal-backdrop {
+    padding: 8px;
+  }
+
   .db-modal {
-    width: min(96vw, 560px);
+    width: min(96vw, 600px);
     max-height: 92dvh;
+  }
+
+  .db-modal__header {
+    padding: 12px 14px;
+  }
+
+  .db-modal__body {
+    padding: 14px;
+  }
+
+  .db-modal__footer {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .db-gb-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .db-gb-pills {
+    justify-content: flex-start;
   }
 
   .db-bloom-stage {
@@ -6855,8 +6947,49 @@ button {
     position: static;
     transform: none;
     width: 100%;
-    max-width: 320px;
+    max-width: 340px;
     opacity: 1;
     pointer-events: auto;
+  }
+
+  .db-games-grid,
+  .db-flip-grid,
+  .db-wm-groups,
+  .db-exp-grid,
+  .db-traps-grid,
+  .db-cr-questions-list {
+    grid-template-columns: 1fr;
+  }
+
+  .db-match-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .db-dictation-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* En tablet vertical (ancho >= 640px), aprovechamos 2 columnas en grillas y cuadrado de personaje ligeramente mayor */
+@media (orientation: portrait) and (min-width: 640px) and (max-width: 1024px) {
+  .db-avatar-stage {
+    width: 248px;
+    height: 248px;
+  }
+
+  .db-avatar-stage__scene {
+    width: 192px;
+    height: 238px;
+    margin-top: 4px;
+  }
+
+  .db-games-grid,
+  .db-flip-grid,
+  .db-exp-grid,
+  .db-traps-grid,
+  .db-cr-questions-list {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
