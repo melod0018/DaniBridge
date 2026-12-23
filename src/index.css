@@ -6057,3 +6057,142 @@ button {
   gap: 4px;
   flex-shrink: 0;
 }
+
+/* =====================================================================
+   POP-UP DE ORIENTACIÓN HORIZONTAL (SOLO CELULARES Y TABLETS EN VERTICAL)
+   ===================================================================== */
+.db-orient-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(6, 11, 24, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+/* Se activa únicamente en dispositivos táctiles (celular / tablet) cuando están en vertical */
+@media (orientation: portrait) and (max-width: 1024px) and (pointer: coarse),
+       (orientation: portrait) and (max-width: 1024px) and (hover: none) {
+  .db-orient-overlay {
+    display: flex;
+  }
+}
+
+.db-orient-card {
+  width: min(360px, 92vw);
+  background: linear-gradient(160deg, rgba(22, 31, 56, 0.96), rgba(15, 23, 42, 0.98));
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 24px;
+  padding: 28px 24px 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.db-orient-stage {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.db-orient-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: dbOrientArrowsPulse 2.8s ease-in-out infinite;
+}
+
+.db-orient-device {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 8px 18px rgba(37, 184, 176, 0.28));
+  transform-origin: center center;
+  animation: dbOrientRotate 2.8s cubic-bezier(0.45, 0.05, 0.25, 1) infinite;
+}
+
+.db-orient-device--phone {
+  width: 54px;
+  height: 92px;
+  display: block;
+}
+
+.db-orient-device--tablet {
+  width: 72px;
+  height: 92px;
+  display: none;
+}
+
+/* En tablets (ancho > 600px en vertical), mostramos la figurita de tablet */
+@media (min-width: 601px) {
+  .db-orient-device--phone {
+    display: none;
+  }
+  .db-orient-device--tablet {
+    display: block;
+  }
+}
+
+@keyframes dbOrientRotate {
+  0%, 16% {
+    transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.45));
+  }
+  48%, 74% {
+    transform: rotate(-90deg) scale(1.04);
+    filter: drop-shadow(0 0 20px rgba(37, 184, 176, 0.55));
+  }
+  92%, 100% {
+    transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.45));
+  }
+}
+
+@keyframes dbOrientArrowsPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: rotate(0deg);
+  }
+  45%, 65% {
+    opacity: 1;
+    transform: rotate(-18deg);
+  }
+}
+
+.db-orient-badge {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #5eead4;
+  background: rgba(37, 184, 176, 0.14);
+  border: 1px solid rgba(37, 184, 176, 0.35);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.db-orient-card h3 {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+.db-orient-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
