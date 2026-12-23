@@ -6,8 +6,8 @@ import {
 } from '../data/authData';
 import { DEFAULT_AVATAR_CONFIG } from '../data/avatarOptions';
 
-const ACCOUNTS_KEY = 'danibridge_student_accounts_v1';
-const SESSION_KEY = 'danibridge_active_session_v1';
+const ACCOUNTS_KEY = 'danibridge_student_accounts_v2';
+const SESSION_KEY = 'danibridge_active_session_v2';
 const AVATARS_KEY = 'danibridge_student_avatars_v1';
 
 function loadJSON(key, fallback) {
@@ -86,19 +86,24 @@ export function useStudentSession() {
   const needsOnboarding = Boolean(currentStudent && !currentStudent.avatarConfigured);
 
   const loginStudent = useCallback(
-    (rawCode, rawPassword, expectedRole = 'student') => {
-      const code = rawCode.trim().toUpperCase();
+    (rawIdentifier, rawPassword, expectedRole = 'student') => {
+      const idTrim = rawIdentifier.trim();
+      const idUpper = idTrim.toUpperCase();
+      const idLower = idTrim.toLowerCase();
       const pass = rawPassword.trim();
       const found = accounts.find(
-        (acc) => acc.code.toUpperCase() === code && acc.password === pass
+        (acc) =>
+          (acc.code.toUpperCase() === idUpper ||
+            (acc.email && acc.email.toLowerCase() === idLower)) &&
+          acc.password === pass
       );
       if (!found) {
         return {
           ok: false,
           error:
             expectedRole === 'teacher'
-              ? 'Código o contraseña de profesor incorrectos. Verifica los datos entregados por dirección.'
-              : 'Código o contraseña incorrectos. Verifica los datos entregados por tu director.',
+              ? 'Correo, código o contraseña de profesor incorrectos. Verifica los datos entregados por dirección.'
+              : 'Correo, código o contraseña incorrectos. Verifica los datos entregados por tu director.',
         };
       }
       const accRole = found.role || 'student';
@@ -107,8 +112,8 @@ export function useStudentSession() {
           ok: false,
           error:
             accRole === 'teacher'
-              ? 'Este código es de profesor. Ingresa desde la pestaña "Soy Profesor".'
-              : 'Este código es de estudiante. Ingresa desde la pestaña "Soy Estudiante".',
+              ? 'Esta cuenta es de profesor. Ingresa desde la pestaña "Soy Profesor".'
+              : 'Esta cuenta es de estudiante. Ingresa desde la pestaña "Soy Estudiante".',
         };
       }
       setActiveCode(found.code);
@@ -144,26 +149,38 @@ export function useStudentSession() {
     [currentStudent]
   );
 
-  const verifyDirector = useCallback((code, password) => {
-    return (
-      code.trim().toUpperCase() === DIRECTOR_CREDENTIALS.code &&
-      password.trim() === DIRECTOR_CREDENTIALS.password
-    );
+  const verifyDirector = useCallback((identifier, password) => {
+    const idTrim = identifier.trim();
+    const matchesId =
+      idTrim.toUpperCase() === DIRECTOR_CREDENTIALS.code.toUpperCase() ||
+      idTrim.toLowerCase() === DIRECTOR_CREDENTIALS.email.toLowerCase();
+    return matchesId && password.trim() === DIRECTOR_CREDENTIALS.password;
   }, []);
 
   const createStudentAccount = useCallback(
-    ({ code, password, name, level, role = 'student' }) => {
+    ({ code, email, password, name, level, role = 'student' }) => {
       const cleanCode = code.trim().toUpperCase();
+      const cleanEmail = (email || '').trim().toLowerCase();
       const cleanPass = password.trim();
       const cleanName = name.trim();
-      if (!cleanCode || !cleanPass || !cleanName) {
-        return { ok: false, error: 'Completa nombre, código y contraseña.' };
+      if (!cleanCode || !cleanEmail || !cleanPass || !cleanName) {
+        return { ok: false, error: 'Completa nombre, correo, código y contraseña.' };
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return { ok: false, error: 'Ingresa un correo electrónico válido.' };
       }
       if (accounts.some((a) => a.code.toUpperCase() === cleanCode)) {
         return { ok: false, error: `El código ${cleanCode} ya existe.` };
       }
+      if (
+        cleanEmail === DIRECTOR_CREDENTIALS.email.toLowerCase() ||
+        accounts.some((a) => (a.email || '').toLowerCase() === cleanEmail)
+      ) {
+        return { ok: false, error: `El correo ${cleanEmail} ya está registrado.` };
+      }
       const next = {
         code: cleanCode,
+        email: cleanEmail,
         password: cleanPass,
         name: cleanName,
         role: role === 'teacher' ? 'teacher' : 'student',

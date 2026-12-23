@@ -7,8 +7,15 @@ import {
   Trash2,
   ArrowRight,
   Sparkles,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { COURSE_LEVELS } from '../data/courseData';
+import {
+  generateRandomAccessCode,
+  generateRandomPassword,
+  buildTeacherEmailFromName,
+} from '../data/authData';
 import { DaniAvatar } from './DaniAvatar';
 import { DEFAULT_AVATAR_CONFIG } from '../data/avatarOptions';
 
@@ -32,13 +39,32 @@ export function LoginScreen({
 
   const [newRole, setNewRole] = useState('student');
   const [newName, setNewName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [emailManuallyEdited, setEmailManuallyEdited] = useState(false);
   const [newCode, setNewCode] = useState('');
   const [newPass, setNewPass] = useState('');
   const [newLevel, setNewLevel] = useState('Starter Kit');
   const [dirNotice, setDirNotice] = useState('');
+  const [copiedCode, setCopiedCode] = useState(null);
 
-  const studentAccounts = accounts.filter((a) => (a.role || 'student') === 'student');
-  const teacherAccounts = accounts.filter((a) => a.role === 'teacher');
+  const handleGenerateCredentials = (roleOverride = newRole) => {
+    const existingCodes = accounts.map((a) => a.code);
+    setNewCode(generateRandomAccessCode(roleOverride, existingCodes));
+    setNewPass(generateRandomPassword(roleOverride));
+    if (roleOverride === 'teacher' && newName.trim() && !emailManuallyEdited) {
+      setNewEmail(buildTeacherEmailFromName(newName));
+    }
+  };
+
+  const handleCopyAccess = (acc) => {
+    const roleLabel = acc.role === 'teacher' ? 'Profesor' : 'Estudiante';
+    const text = `DaniBridge (${roleLabel}) - ${acc.name}\nCorreo: ${acc.email || 'Sin correo'}\nCódigo: ${acc.code}\nContraseña: ${acc.password}`;
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    setCopiedCode(acc.code);
+    setTimeout(() => setCopiedCode(null), 1800);
+  };
 
   const handleLoginSubmit = (e) => {
     e.preventDefault();
@@ -66,6 +92,7 @@ export function LoginScreen({
     setDirError('');
     const res = onCreateStudentAccount({
       name: newName,
+      email: newEmail,
       code: newCode,
       password: newPass,
       level: newLevel,
@@ -76,8 +103,10 @@ export function LoginScreen({
       return;
     }
     const roleLabel = res.account.role === 'teacher' ? 'Profesor' : 'Estudiante';
-    setDirNotice(`${roleLabel} ${res.account.name} (${res.account.code}) creado correctamente.`);
+    setDirNotice(`${roleLabel} ${res.account.name} (${res.account.email} · ${res.account.code}) creado correctamente.`);
     setNewName('');
+    setNewEmail('');
+    setEmailManuallyEdited(false);
     setNewCode('');
     setNewPass('');
   };
@@ -157,10 +186,14 @@ export function LoginScreen({
               </p>
 
               <label className="db-field">
-                <span>{mode === 'teacher' ? 'Código de profesor' : 'Código de estudiante'}</span>
+                <span>{mode === 'teacher' ? 'Correo o código de profesor' : 'Correo o código de estudiante'}</span>
                 <input
                   type="text"
-                  placeholder={mode === 'teacher' ? 'Ej. PROF-01' : 'Ej. DB-001'}
+                  placeholder={
+                    mode === 'teacher'
+                      ? 'teacher.nombre.apellido.danibridge@gmail.com'
+                      : 'tu.correo@gmail.com'
+                  }
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   autoComplete="username"
@@ -195,10 +228,10 @@ export function LoginScreen({
               </p>
 
               <label className="db-field">
-                <span>Código de director</span>
+                <span>Correo o código de director</span>
                 <input
                   type="text"
-                  placeholder="Ingresa tu código de director"
+                  placeholder="director.danibridge@gmail.com"
                   value={dirCode}
                   onChange={(e) => setDirCode(e.target.value)}
                   required
@@ -237,20 +270,52 @@ export function LoginScreen({
               </div>
 
               <form className="db-director-form" onSubmit={handleCreateAccount}>
-                <select value={newRole} onChange={(e) => setNewRole(e.target.value)}>
+                <select
+                  value={newRole}
+                  onChange={(e) => {
+                    const nextRole = e.target.value;
+                    setNewRole(nextRole);
+                    if (nextRole === 'teacher' && newName.trim() && !emailManuallyEdited) {
+                      setNewEmail(buildTeacherEmailFromName(newName));
+                    } else if (nextRole === 'student' && !emailManuallyEdited) {
+                      setNewEmail('');
+                    }
+                  }}
+                >
                   <option value="student">Estudiante</option>
                   <option value="teacher">Profesor</option>
                 </select>
                 <input
                   type="text"
-                  placeholder={newRole === 'teacher' ? 'Nombre (ej. Prof. Carlos)' : 'Nombre (ej. Valeria)'}
+                  placeholder={newRole === 'teacher' ? 'Nombre completo (ej. Daniel Melo)' : 'Nombre completo (ej. Karen Alvarado)'}
                   value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setNewName(val);
+                    if (newRole === 'teacher' && !emailManuallyEdited) {
+                      setNewEmail(buildTeacherEmailFromName(val));
+                    }
+                  }}
+                  required
+                />
+                <input
+                  type="email"
+                  className="db-director-form__full"
+                  placeholder={
+                    newRole === 'teacher'
+                      ? 'teacher.nombre.apellido.danibridge@gmail.com'
+                      : 'Correo personal del estudiante (ej. nombre@gmail.com)'
+                  }
+                  value={newEmail}
+                  onChange={(e) => {
+                    setNewEmail(e.target.value);
+                    setEmailManuallyEdited(true);
+                  }}
                   required
                 />
                 <input
                   type="text"
-                  placeholder={newRole === 'teacher' ? 'Código (ej. PROF-03)' : 'Código (ej. DB-004)'}
+                  placeholder={newRole === 'teacher' ? 'Código (ej. DB-P26-7M4K)' : 'Código (ej. DB-E26-5K8R)'}
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value)}
                   required
@@ -262,16 +327,28 @@ export function LoginScreen({
                   onChange={(e) => setNewPass(e.target.value)}
                   required
                 />
-                <select value={newLevel} onChange={(e) => setNewLevel(e.target.value)}>
+                <button
+                  type="button"
+                  className="db-btn db-btn--outline db-director-form__full"
+                  onClick={() => handleGenerateCredentials(newRole)}
+                >
+                  <Sparkles size={14} />
+                  <span>Generar código y contraseña aleatorios</span>
+                </button>
+                <select
+                  className="db-director-form__full"
+                  value={newLevel}
+                  onChange={(e) => setNewLevel(e.target.value)}
+                >
                   {COURSE_LEVELS.map((lvl) => (
                     <option key={lvl.id} value={lvl.code}>
                       {lvl.code}
                     </option>
                   ))}
                 </select>
-                <button type="submit" className="db-btn db-btn--primary db-btn--full">
+                <button type="submit" className="db-btn db-btn--primary db-btn--full db-director-form__full">
                   <UserPlus size={14} />
-                  <span>Crear acceso de estudiante</span>
+                  <span>{newRole === 'teacher' ? 'Crear acceso de profesor' : 'Crear acceso de estudiante'}</span>
                 </button>
               </form>
 
@@ -282,19 +359,33 @@ export function LoginScreen({
                 {accounts.map((acc) => (
                   <div key={acc.code} className="db-account-row">
                     <div>
-                      <strong>{acc.name}</strong> · <code>{acc.code}</code> / <code>{acc.password}</code>
+                      <strong>{acc.name}</strong>{' '}
+                      <span className="db-role-pill">
+                        {acc.role === 'teacher' ? 'Profesor' : 'Estudiante'}
+                      </span>
+                      <span className="db-account-row__email">{acc.email}</span>
                       <span className="db-account-row__meta">
-                        {acc.level} · {acc.avatarConfigured ? 'Avatar creado' : 'Pendiente de avatar'}
+                        <code>{acc.code}</code> · <code>{acc.password}</code> · {acc.level}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      className="db-icon-btn"
-                      title="Eliminar código"
-                      onClick={() => onDeleteStudentAccount(acc.code)}
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    <div className="db-account-row__actions">
+                      <button
+                        type="button"
+                        className="db-icon-btn"
+                        title="Copiar correo, código y contraseña"
+                        onClick={() => handleCopyAccess(acc)}
+                      >
+                        {copiedCode === acc.code ? <Check size={14} color="#25B8B0" /> : <Copy size={14} />}
+                      </button>
+                      <button
+                        type="button"
+                        className="db-icon-btn"
+                        title="Eliminar acceso"
+                        onClick={() => onDeleteStudentAccount(acc.code)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
