@@ -69,10 +69,8 @@ export function BridgeMap({
 
   const goToActiveLesson = useCallback(() => {
     camera.panToWorldX(activeWorldPos.x, 700);
-    if (activeLesson) {
-      onSelectLesson(activeLesson);
-    }
-  }, [camera, activeWorldPos.x, activeLesson, onSelectLesson]);
+    onSelectLesson(null);
+  }, [camera, activeWorldPos.x, onSelectLesson]);
 
   focusActiveRef.current = goToActiveLesson;
 

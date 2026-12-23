@@ -40,7 +40,7 @@ export function CameraControls({
           }}
         >
           <Compass size={15} />
-          <span>Ir a mi clase</span>
+          <span>Volver a mi clase</span>
         </button>
       )}
 

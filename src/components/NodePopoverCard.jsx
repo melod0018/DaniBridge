@@ -16,8 +16,9 @@ export function NodePopoverCard({
 }) {
   if (!lesson || !screenPos) return null;
 
-  const cardWidth = 286;
-  const approxCardHeight = lesson.evaluationSkills ? 260 : 215;
+  const isCompactViewport = viewport.height <= 500 || viewport.width <= 480;
+  const cardWidth = isCompactViewport ? 236 : 286;
+  const approxCardHeight = lesson.evaluationSkills ? 245 : 205;
 
   // Dar espacio extra arriba para no tapar la grúa (clase activa) ni la torre/arco en hitos
   const isMilestone = lesson.kind === 'checkpoint' || lesson.kind === 'bridge-check';
@@ -25,14 +26,9 @@ export function NodePopoverCard({
 
   // Decidir si la tarjeta sale arriba o abajo del nodo para evitar recortes contra la barra superior o la píldora inferior
   const preferAbove = screenPos.y - approxCardHeight - topClearance > 12 || screenPos.y + approxCardHeight + 90 > viewport.height;
-  const clampedLeft = Math.max(
-    16 + cardWidth / 2,
-    Math.min(viewport.width - 16 - cardWidth / 2, screenPos.x)
-  );
-  const arrowOffset = Math.max(
-    -cardWidth / 2 + 24,
-    Math.min(cardWidth / 2 - 24, screenPos.x - clampedLeft)
-  );
+  // Sin clamping horizontal: la tarjeta se mueve exactamente junto con su círculo al desplazarse por el mapa
+  const cardLeft = screenPos.x;
+  const arrowOffset = 0;
 
   const isCheckpoint = lesson.kind === 'checkpoint';
   const isBridgeCheck = lesson.kind === 'bridge-check';
@@ -56,7 +52,7 @@ export function NodePopoverCard({
       className={`db-card ${preferAbove ? 'db-card--above' : 'db-card--below'}`}
       data-camera-ignore="true"
       style={{
-        left: `${clampedLeft}px`,
+        left: `${cardLeft}px`,
         top: preferAbove ? `${screenPos.y - topClearance}px` : `${screenPos.y + 42}px`,
         width: `${cardWidth}px`,
       }}
