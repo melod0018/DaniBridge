@@ -1,11 +1,12 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
-import { WORLD_HEIGHT } from '../data/mapGeometry';
+import { WORLD_HEIGHT, TILE_WIDTH } from '../data/mapGeometry';
 
 const DRAG_CLICK_THRESHOLD = 5; // px: >5px se interpreta estrictamente como arrastre
 const FRICTION = 0.88; // Inercia suave (~0.25s de desaceleración a 60fps)
 const ELASTIC_LIMIT = 90; // Tope elástico suave en los extremos
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 2.4;
+const BRIDGE_FOCUS_Y = 445; // Centro vertical del puente, nodos y personaje en mundo 1440x810
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
@@ -30,7 +31,11 @@ export function useCamera({
   const [zoom, setZoom] = useState(1); // Factor de zoom (1 = vista panorámica completa)
   const [isDragging, setIsDragging] = useState(false);
 
-  const baseScale = viewport.height > 0 ? viewport.height / WORLD_HEIGHT : 1;
+  const heightScale = viewport.height > 0 ? viewport.height / WORLD_HEIGHT : 1;
+  const widthScale = viewport.width > 0 ? viewport.width / TILE_WIDTH : 1;
+  // En teléfonos panorámicos (19.5:9 / 20:9 en horizontal), widthScale > heightScale:
+  // usar el mayor garantiza que SIEMPRE se vea exactamente 1 solo puente grande de lado a lado.
+  const baseScale = Math.max(heightScale, widthScale);
   const scale = baseScale * zoom;
   const visibleWorldWidth = viewport.width / scale;
   const visibleWorldHeight = viewport.height / scale;
@@ -101,7 +106,7 @@ export function useCamera({
     return Math.max(0, Math.min(max, y));
   }, []);
 
-  // Posicionamiento inicial centrando la clase activa
+  // Posicionamiento inicial centrando el primer puente / clase activa (horizontal y verticalmente sobre el tablero)
   useEffect(() => {
     if (
       !stateRef.current.initialized &&
@@ -109,29 +114,41 @@ export function useCamera({
       viewport.height > 0 &&
       typeof initialFocusWorldX === 'number'
     ) {
-      const target = clampX(initialFocusWorldX - visibleWorldWidth / 2);
-      stateRef.current.x = target;
-      stateRef.current.y = 0;
+      const targetX = clampX(initialFocusWorldX - visibleWorldWidth / 2);
+      const targetY = clampY(BRIDGE_FOCUS_Y - visibleWorldHeight / 2);
+      stateRef.current.x = targetX;
+      stateRef.current.y = targetY;
       stateRef.current.initialized = true;
-      setCameraX(target);
-      setCameraY(0);
+      setCameraX(targetX);
+      setCameraY(targetY);
     }
-  }, [viewport.width, viewport.height, initialFocusWorldX, visibleWorldWidth, clampX]);
+  }, [
+    viewport.width,
+    viewport.height,
+    initialFocusWorldX,
+    visibleWorldWidth,
+    visibleWorldHeight,
+    clampX,
+    clampY,
+  ]);
 
-  // Mantener dentro de límites al redimensionar o cambiar zoom
+  // Mantener dentro de límites al redimensionar o cambiar zoom (y centrar en el puente al rotar el teléfono)
   useEffect(() => {
     if (!stateRef.current.initialized) return;
     const clampedX = clampX(stateRef.current.x);
-    const clampedY = clampY(stateRef.current.y);
+    const desiredY =
+      stateRef.current.zoom === 1 && stateRef.current.y === 0 && maxCameraY > 0
+        ? clampY(BRIDGE_FOCUS_Y - visibleWorldHeight / 2)
+        : clampY(stateRef.current.y);
     if (clampedX !== stateRef.current.x) {
       stateRef.current.x = clampedX;
       setCameraX(clampedX);
     }
-    if (clampedY !== stateRef.current.y) {
-      stateRef.current.y = clampedY;
-      setCameraY(clampedY);
+    if (desiredY !== stateRef.current.y) {
+      stateRef.current.y = desiredY;
+      setCameraY(desiredY);
     }
-  }, [maxCameraX, maxCameraY, clampX, clampY]);
+  }, [maxCameraX, maxCameraY, visibleWorldHeight, clampX, clampY]);
 
   // Helper para aplicar un nuevo zoom anclado a un punto en pantalla (clientX, clientY)
   const applyZoomAtPoint = useCallback(
