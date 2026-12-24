@@ -16,7 +16,9 @@ export function RecordedClassRecovery({
   onMarkWatched,
 }) {
   const [playerOpen, setPlayerOpen] = useState(false);
-  const totalSeconds = Math.max(60, (session?.duration_minutes || 60) * 60);
+  const rawTotal =
+    (Number(session?.duration_minutes) || 0) * 60 + (Number(session?.duration_seconds) || 0);
+  const totalSeconds = Math.max(1, rawTotal > 0 ? rawTotal : 60);
   const [elapsed, setElapsed] = useState(initialWatchedSeconds);
 
   useEffect(() => {
@@ -34,6 +36,8 @@ export function RecordedClassRecovery({
   const secs = remaining % 60;
   const canConfirm = remaining === 0;
   const embedUrl = toDrivePreviewUrl(session?.drive_video_url);
+  const slidesEmbedUrl = session?.slides_url ? toDrivePreviewUrl(session.slides_url) : '';
+  const durationLabel = `${session?.duration_minutes || 0}m ${String(session?.duration_seconds || 0).padStart(2, '0')}s`;
 
   if (!playerOpen) {
     return (
@@ -84,31 +88,38 @@ export function RecordedClassRecovery({
             IMPORTANTE · DANICALL
           </span>
           <Play size={34} />
-          <strong style={{ fontSize: 17 }}>Clase grabada</strong>
+          <strong style={{ fontSize: 17 }}>Material</strong>
           <span style={{ fontSize: 12, opacity: 0.9 }}>
-            Reproducir video ({session?.duration_minutes || 60} min)
+            Ver video y diapositivas ({durationLabel})
           </span>
         </button>
 
         {session?.slides_url && (
-          <div style={{ marginTop: 16 }}>
-            <a
-              href={session.slides_url}
-              target="_blank"
-              rel="noreferrer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                color: '#38bdf8',
-                fontSize: 13,
-                fontWeight: 600,
-                textDecoration: 'none',
-              }}
-            >
-              <ExternalLink size={14} /> Abrir diapositivas de la clase
-            </a>
-          </div>
+          <a
+            href={session.slides_url}
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              display: 'block',
+              maxWidth: 340,
+              margin: '18px auto 0',
+              textDecoration: 'none',
+              borderRadius: 12,
+              overflow: 'hidden',
+              border: '1px solid rgba(56, 189, 248, 0.4)',
+              background: '#0f172a',
+            }}
+          >
+            <div style={{ padding: '8px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, fontWeight: 700, color: '#38bdf8', background: 'rgba(56,189,248,0.12)' }}>
+              <span>Diapositivas de la clase</span>
+              <ExternalLink size={13} />
+            </div>
+            {slidesEmbedUrl && (
+              <div style={{ height: 140, pointerEvents: 'none' }}>
+                <iframe src={slidesEmbedUrl} title="Diapositivas" style={{ width: '100%', height: '100%', border: 'none' }} />
+              </div>
+            )}
+          </a>
         )}
       </div>
     );

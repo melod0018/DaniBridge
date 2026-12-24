@@ -65,6 +65,7 @@ export function LessonModal({
             isCompleted ? (
               <GrammarBuildHub
                 lesson={lesson}
+                classSession={classSession}
                 completedActivityIds={completedActivityIds}
                 onCompleteActivity={onCompleteActivity}
               />

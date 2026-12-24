@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { getClassHubData } from '../../data/grammarBuildData';
 import { LessonGamesHub, speakEnglish } from './GrammarBuildGames';
+import { toDrivePreviewUrl } from '../../lib/supabase';
 
 function SatelliteIcon({ name }) {
   const props = { size: 20, color: '#FFFFFF' };
@@ -62,18 +63,32 @@ function toYouTubeEmbedUrl(url) {
 }
 
 /* ===========================
-   VISTA PRINCIPAL: CLASE GRABADA (REPRODUCTOR DIRECTO TIPO YOUTUBE 16:9)
+   VISTA PRINCIPAL: MATERIAL (VIDEO + DIAPOSITIVAS)
 =========================== */
-function RecordedClassView({ data }) {
+function RecordedClassView({ data, classSession }) {
   const [clickedPlay, setClickedPlay] = useState(false);
-  const videoUrl = data.recordedClass?.videoUrl?.trim() || '';
-  const ytEmbed = toYouTubeEmbedUrl(videoUrl);
-  const isDirectVideo = videoUrl && !ytEmbed;
+  const driveVideoUrl = classSession?.drive_video_url?.trim() || '';
+  const driveVideoEmbed = driveVideoUrl ? toDrivePreviewUrl(driveVideoUrl) : null;
+  const slidesUrl = classSession?.slides_url?.trim() || '';
+  const slidesEmbed = slidesUrl ? toDrivePreviewUrl(slidesUrl) : null;
+
+  const fallbackVideoUrl = data.recordedClass?.videoUrl?.trim() || '';
+  const ytEmbed = toYouTubeEmbedUrl(fallbackVideoUrl);
+  const isDirectVideo = fallbackVideoUrl && !ytEmbed;
 
   return (
-    <div className="db-gb-section">
+    <div className="db-gb-section" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {/* 1. Video de la clase (reproduce dentro de DaniBridge) */}
       <div className="db-yt-player">
-        {ytEmbed ? (
+        {driveVideoEmbed ? (
+          <iframe
+            className="db-yt-player__frame"
+            src={driveVideoEmbed}
+            title={data.title}
+            allow="autoplay; fullscreen"
+            allowFullScreen
+          />
+        ) : ytEmbed ? (
           <iframe
             className="db-yt-player__frame"
             src={ytEmbed}
@@ -82,7 +97,7 @@ function RecordedClassView({ data }) {
             allowFullScreen
           />
         ) : isDirectVideo ? (
-          <video className="db-yt-player__frame" src={videoUrl} controls />
+          <video className="db-yt-player__frame" src={fallbackVideoUrl} controls />
         ) : (
           <div className="db-yt-player__placeholder" onClick={() => setClickedPlay(true)} role="button" tabIndex={0}>
             <div className="db-yt-player__top-bar">
@@ -93,7 +108,7 @@ function RecordedClassView({ data }) {
             <button
               type="button"
               className="db-yt-play-btn"
-              aria-label="Reproducir clase grabada"
+              aria-label="Reproducir material de la clase"
               onClick={(e) => {
                 e.stopPropagation();
                 setClickedPlay(true);
@@ -107,13 +122,59 @@ function RecordedClassView({ data }) {
                 <div className="db-yt-progress__fill" style={{ width: clickedPlay ? '6%' : '0%' }} />
               </div>
               <div className="db-yt-controls-row">
-                <span>{clickedPlay ? 'Video pendiente de cargar enlace (YouTube / MP4)' : 'Haz clic en Play para ver la clase'}</span>
+                <span>{clickedPlay ? 'Video pendiente de subir por tu profesor en DaniCenter' : 'Haz clic en Play para ver la clase'}</span>
                 <span>16:9 HD</span>
               </div>
             </div>
           </div>
         )}
       </div>
+
+      {/* 2. Diapositivas de la clase (vista previa visual + clic para abrir completo en Drive) */}
+      {slidesUrl && (
+        <a
+          href={slidesUrl}
+          target="_blank"
+          rel="noreferrer"
+          style={{
+            display: 'block',
+            textDecoration: 'none',
+            borderRadius: 14,
+            overflow: 'hidden',
+            border: '1px solid rgba(56, 189, 248, 0.35)',
+            background: '#0f172a',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '10px 14px',
+              background: 'rgba(56, 189, 248, 0.14)',
+              color: '#e2e8f0',
+              fontSize: 13,
+              fontWeight: 700,
+            }}
+          >
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <FileText size={16} color="#38bdf8" />
+              Diapositivas de la clase
+            </span>
+            <span style={{ fontSize: 12, color: '#38bdf8' }}>Abrir completo en Drive ↗</span>
+          </div>
+          {slidesEmbed && (
+            <div style={{ position: 'relative', width: '100%', height: 220, pointerEvents: 'none', background: '#1e293b' }}>
+              <iframe
+                src={slidesEmbed}
+                title="Vista previa diapositivas"
+                style={{ width: '100%', height: '100%', border: 'none' }}
+              />
+            </div>
+          )}
+        </a>
+      )}
     </div>
   );
 }
@@ -872,6 +933,7 @@ function FreeFlowOralView({ prompts }) {
 =========================== */
 export function GrammarBuildHub({
   lesson,
+  classSession = null,
   completedActivityIds = [],
   onCompleteActivity,
 }) {
@@ -957,8 +1019,8 @@ export function GrammarBuildHub({
               <span className="db-bloom-main__pulse" aria-hidden="true" />
               <span className="db-bloom-main__badge">PRINCIPAL · DANICALL</span>
               <PlayCircle size={32} strokeWidth={2.2} />
-              <strong>Clase grabada</strong>
-              <small>Reproducir video</small>
+              <strong>Material</strong>
+              <small>Video y diapositivas</small>
             </button>
 
             <button
@@ -992,7 +1054,7 @@ export function GrammarBuildHub({
             className={`db-gb-pill ${activeModule === 'grabada' ? 'is-active' : ''}`}
             onClick={() => openModule('grabada')}
           >
-            Clase grabada
+            Material
           </button>
           {data.satellites.map((sat) => (
             <button
@@ -1009,7 +1071,7 @@ export function GrammarBuildHub({
 
       <h3 className="db-gb-view-title">{data.moduleTitles[activeModule]}</h3>
 
-      {activeModule === 'grabada' && <RecordedClassView data={data} />}
+      {activeModule === 'grabada' && <RecordedClassView data={data} classSession={classSession} />}
       {activeModule === 'repaso' && data.repaso && <RepasoVisualView repaso={data.repaso} />}
       {activeModule === 'expresiones' && data.expresiones && <ExpresionesView expresiones={data.expresiones} />}
       {activeModule === 'vocabulario' && <VocabularioDidacticoView vocabulario={data.vocabulario} />}
