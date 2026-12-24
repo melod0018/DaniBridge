@@ -121,7 +121,7 @@ export function LoginScreen({
 
           <div className="db-auth-avatar-stage">
             <DaniAvatar
-              config={{ ...DEFAULT_AVATAR_CONFIG, pose: 'saludando' }}
+              config={{ ...DEFAULT_AVATAR_CONFIG, pose: 'neutral' }}
               mode="full"
               className="db-auth-avatar-svg"
             />
