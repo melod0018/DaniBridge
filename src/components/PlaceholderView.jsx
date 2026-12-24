@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, BookOpen, Dumbbell, User, Settings, HelpCircle } from 'lucide-react';
+import { ArrowLeft, BookOpen, Dumbbell, User, Settings, HelpCircle, Sparkles } from 'lucide-react';
 import { COURSE_LEVELS } from '../data/courseData';
 
 const VIEW_META = {
@@ -30,7 +30,7 @@ const VIEW_META = {
   },
 };
 
-export function PlaceholderView({ tabId, completedCount, totalCount, onBackToBridge }) {
+export function PlaceholderView({ tabId, completedCount, totalCount, onBackToBridge, onReplayTutorial }) {
   const meta = VIEW_META[tabId] || VIEW_META.ayuda;
   const Icon = meta.icon;
 
@@ -60,13 +60,26 @@ export function PlaceholderView({ tabId, completedCount, totalCount, onBackToBri
         )}
 
         {tabId === 'ayuda' && (
-          <ul className="db-help-list">
-            <li><strong>Arrastrar con clic izquierdo:</strong> desplaza el mapa horizontalmente.</li>
-            <li><strong>Rueda del mouse / Trackpad:</strong> avanza o retrocede entre Crossings.</li>
-            <li><strong>Teclas ← y →:</strong> mueven la cámara con suavidad.</li>
-            <li><strong>Espacio:</strong> centra la vista en tu clase activa.</li>
-            <li><strong>Esc:</strong> cierra la tarjeta flotante abierta.</li>
-          </ul>
+          <>
+            <ul className="db-help-list">
+              <li><strong>Arrastrar con clic izquierdo o dedo:</strong> desplaza el mapa horizontalmente.</li>
+              <li><strong>Zoom con 2 dedos (celular/tablet):</strong> acerca o aleja el puente con suavidad.</li>
+              <li><strong>Teclas ← y →:</strong> mueven la cámara con suavidad en PC.</li>
+              <li><strong>Espacio:</strong> centra la vista en tu clase activa.</li>
+              <li><strong>Esc:</strong> cierra la tarjeta flotante abierta.</li>
+            </ul>
+            {onReplayTutorial && (
+              <button
+                type="button"
+                className="db-btn db-btn--outline"
+                onClick={onReplayTutorial}
+                style={{ marginBottom: 10 }}
+              >
+                <Sparkles size={15} />
+                <span>Repetir tutorial de DaniBridge</span>
+              </button>
+            )}
+          </>
         )}
 
         <button type="button" className="db-btn db-btn--primary" onClick={onBackToBridge}>

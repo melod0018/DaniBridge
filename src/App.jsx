@@ -15,6 +15,66 @@ import { LoginScreen } from './components/LoginScreen';
 import { AvatarCreator } from './components/AvatarCreator';
 import { VocabularyVault } from './components/VocabularyVault';
 import { QuickPractice } from './components/QuickPractice';
+import { SpotlightTutorial } from './components/SpotlightTutorial';
+
+const MAP_TUTORIAL_STEPS = [
+  {
+    id: 'map-welcome',
+    targetSelector: null,
+    title: '¡Este es tu primer puente!',
+    body: 'Todo empieza aquí, en Starter Kit · Crossing 1. Cada puente tiene 10 clases. Al principio lo ves en planos blancos porque apenas lo vas a construir… ¡paso a paso!',
+  },
+  {
+    id: 'map-attendance',
+    targetSelector: null,
+    title: '¿Cómo construyes tu puente? (Asistencia y clases perdidas)',
+    body: 'Cada vez que asistes a tu clase en DaniCall, tu teacher marca tu asistencia: el tramo del puente se pinta a todo color y tu personaje camina solito hacia la siguiente clase. ¿Y si un día faltas? ¡Sin drama! La clase queda En construcción y puedes desbloquearla viendo la clase grabada.',
+  },
+  {
+    id: 'map-class-preview',
+    targetSelector: null,
+    wide: true,
+    extra: 'class-preview',
+    title: 'Mira lo que desbloqueas al completar cada clase',
+    body: 'Cuando tu clase pase a turquesa (Completada), toca su círculo para abrir Repasar clase: tendrás el video grabado, resúmenes visuales con audio, tarjetas de vocabulario y juegos interactivos.',
+  },
+  {
+    id: 'map-milestones',
+    targetSelector: null,
+    title: 'Las dos paradas épicas de cada puente',
+    body: 'En la Clase 5 (Checkpoint) cruzas la torre central con un mini-repaso de mitad de camino. En la Clase 10 (Bridge Check) demuestras tus 4 habilidades para terminar el puente y seguir por el camino de arena hacia el siguiente Crossing.',
+  },
+  {
+    id: 'map-levels',
+    targetSelector: '[data-tour="top-level"]',
+    shape: 'circle',
+    placement: 'bottom',
+    title: 'Tu mapa completo hasta B2',
+    body: 'Los próximos niveles (A1, A2, B1 y B2) están cubiertos por una neblina misteriosa. Cada vez que completes un nivel entero, la neblina se despeja y desbloqueas un puente con diseño nuevo.',
+  },
+  {
+    id: 'map-controls',
+    targetSelector: '[data-tour="map-controls"]',
+    placement: 'top',
+    title: 'Muévete libremente por el mundo',
+    body: 'Arrastra el mapa para explorar (en celular o tablet puedes hacer zoom con dos dedos), salta entre Crossings con estos botones, y si te alejas mucho, usa "Volver a mi clase" arriba para regresar al instante.',
+  },
+  {
+    id: 'map-nav',
+    targetSelector: '[data-tour="top-nav"]',
+    placement: 'bottom',
+    title: 'Tus superpoderes de memoria',
+    body: 'En Práctica tienes un repaso relámpago de 3 minutos con lo que ya viste. En Vocabulario (Mi Baúl de Palabras) se guardan automáticamente todas las palabras que desbloqueas con su audio real.',
+  },
+  {
+    id: 'map-profile',
+    targetSelector: '[data-tour="top-profile"]',
+    placement: 'bottom',
+    title: '¡Todo listo, nos vemos en clase!',
+    body: 'Aquí ves tu progreso del Crossing, tu racha y tu perfil para cambiar de ropa o pose cuando quieras. ¡Toca el círculo 1 para ver tu primera clase y a romperla en DaniBridge!',
+    nextLabel: '¡A cruzar el puente!',
+  },
+];
 
 export function App() {
   const {
@@ -255,6 +315,44 @@ export function App() {
   const [avatarDirty, setAvatarDirty] = useState(false);
   const [pendingExitAction, setPendingExitAction] = useState(null);
   const avatarSaveRef = useRef(null);
+
+  // Tutorial interactivo para estudiantes nuevos (Parte 1: Armario, Parte 2: Mapa)
+  const studentTourKey = activeUser && !isTeacher && !isDirector ? (activeUser.code || activeUser.id || 'student') : null;
+  const [showAvatarTour, setShowAvatarTour] = useState(false);
+  const [showMapTour, setShowMapTour] = useState(false);
+
+  useEffect(() => {
+    if (!studentTourKey) {
+      setShowAvatarTour(false);
+      setShowMapTour(false);
+      return;
+    }
+    if (needsOnboarding) {
+      const done = localStorage.getItem(`danibridge_tour_avatar_v1_${studentTourKey}`);
+      if (!done) setShowAvatarTour(true);
+    } else if (activeTab === 'puente') {
+      const done = localStorage.getItem(`danibridge_tour_map_v1_${studentTourKey}`);
+      if (!done) setShowMapTour(true);
+    }
+  }, [studentTourKey, needsOnboarding, activeTab]);
+
+  const finishAvatarTour = useCallback(() => {
+    setShowAvatarTour(false);
+    if (studentTourKey) {
+      try {
+        localStorage.setItem(`danibridge_tour_avatar_v1_${studentTourKey}`, '1');
+      } catch {}
+    }
+  }, [studentTourKey]);
+
+  const finishMapTour = useCallback(() => {
+    setShowMapTour(false);
+    if (studentTourKey) {
+      try {
+        localStorage.setItem(`danibridge_tour_map_v1_${studentTourKey}`, '1');
+      } catch {}
+    }
+  }, [studentTourKey]);
   const [selectedLesson, setSelectedLesson] = useState(() => activeLesson);
 
   const guardAvatarExit = useCallback(
@@ -525,6 +623,8 @@ export function App() {
           student={currentStudent}
           initialConfig={currentAvatar}
           isOnboarding={true}
+          showTutorial={showAvatarTour}
+          onFinishTutorial={finishAvatarTour}
           onDirtyChange={setAvatarDirty}
           saveRef={avatarSaveRef}
           onSave={(cfg, name) => {
@@ -800,6 +900,14 @@ export function App() {
           </div>
         </div>
       )}
+
+      {/* Tutorial interactivo del Mapa para estudiantes nuevos */}
+      <SpotlightTutorial
+        steps={MAP_TUTORIAL_STEPS}
+        active={showMapTour && activeTab === 'puente' && !loginPopup}
+        onComplete={finishMapTour}
+        onSkip={finishMapTour}
+      />
 
       {/* Pop-up de confirmación al intentar salir del editor de personaje sin guardar */}
       {pendingExitAction && (

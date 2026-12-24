@@ -63,7 +63,7 @@ export function TopBar({
 
         {/* Selector de Nivel (Starter Kit -> A1 -> A2 -> B1 -> B2) */}
         {currentLevel && levels.length > 0 && (
-          <div className="db-level-switcher" ref={dropdownRef}>
+          <div className="db-level-switcher" ref={dropdownRef} data-tour="top-level">
             <button
               type="button"
               className={`db-level-pill ${levelMenuOpen ? 'db-level-pill--open' : ''}`}
@@ -139,7 +139,7 @@ export function TopBar({
           </div>
         )}
 
-        <nav className="db-nav" aria-label="Navegación principal">
+        <nav className="db-nav" aria-label="Navegación principal" data-tour="top-nav">
           {NAV_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -159,7 +159,7 @@ export function TopBar({
       </div>
 
       {/* Derecha: Progreso del Crossing en curso + Racha + Usuario */}
-      <div className="db-topbar__right">
+      <div className="db-topbar__right" data-tour="top-profile">
         <div className="db-progress-widget">
           <div className="db-progress-widget__header">
             <span className="db-progress-widget__crossing">{activeCrossing.title}</span>

@@ -47,6 +47,7 @@ export function CameraControls({
       <div
         className="db-camera-controls"
         data-camera-ignore="true"
+        data-tour="map-controls"
         onClick={(e) => e.stopPropagation()}
       >
         <button

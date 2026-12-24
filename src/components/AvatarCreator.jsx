@@ -50,6 +50,102 @@ import {
   generateRandomAvatarConfig,
 } from '../data/avatarOptions';
 import { DaniAvatar } from './DaniAvatar';
+import { SpotlightTutorial } from './SpotlightTutorial';
+
+const AVATAR_TUTORIAL_STEPS = [
+  {
+    id: 'av-welcome',
+    targetSelector: null,
+    title: '¡Hey! Bienvenido a DaniBridge',
+    body: 'Antes de cruzar tu primer puente en inglés, vamos a crear tu personaje juntos. Yo te voy abriendo cada sección del armario y tú solo escoges lo que más se parezca a ti. ¿Listo?',
+    nextLabel: '¡Empecemos!',
+  },
+  {
+    id: 'av-cuerpo',
+    targetSelector: '[data-tour="avatar-panel"]',
+    placement: 'left',
+    tab: 'cuerpo',
+    subTab: 'tono',
+    title: '1. Tu tono de piel y cuerpo',
+    body: 'Empecemos por la base: elige tu Tono de piel. A la izquierda también tienes Complexión, Movilidad (de pie, muletas o silla de ruedas), Implante y Prótesis. ¡Escoge lo tuyo y dale a Siguiente!',
+  },
+  {
+    id: 'av-rasgos',
+    targetSelector: '[data-tour="avatar-panel"]',
+    placement: 'left',
+    tab: 'piel',
+    subTab: 'pecas',
+    title: '2. Detalles únicos (Rasgos)',
+    body: '¿Tienes pecas, lunar, rubor o vitíligo? Cambia entre las subpestañas para agregarlos o déjalo limpio si prefieres.',
+  },
+  {
+    id: 'av-rostro',
+    targetSelector: '[data-tour="avatar-panel"]',
+    placement: 'left',
+    tab: 'ojos',
+    subTab: 'rostro',
+    title: '3. Dale vida a tu rostro',
+    body: 'Aquí armas toda tu cara: forma de Cabeza, color y forma de Ojos (¡incluso heterocromía!), Cejas, Nariz y Boca. Toca cada subpestaña para probar hasta que digas: "¡Ese soy yo!"',
+  },
+  {
+    id: 'av-cabello',
+    targetSelector: '[data-tour="avatar-panel"]',
+    placement: 'left',
+    tab: 'cabello',
+    subTab: 'color',
+    title: '4. Tu corte y color de cabello',
+    body: 'Primero elige tu Color de cabello, luego pasa a Estilo y usa los filtros de largo y textura para encontrar tu corte ideal. Si usas barba o bigote, también tienes Vello facial.',
+  },
+  {
+    id: 'av-accesorios',
+    targetSelector: '[data-tour="avatar-panel"]',
+    placement: 'left',
+    tab: 'accesorios',
+    subTab: 'gafas',
+    title: '5. El toque extra: Accesorios',
+    body: '¿Usas Gafas, Aretes, Gorras, Diademas, Hiyab o Audífonos? Cada subpestaña tiene sus propios estilos y colores para combinar.',
+  },
+  {
+    id: 'av-ropa',
+    targetSelector: '[data-tour="avatar-panel"]',
+    placement: 'left',
+    tab: 'ropa',
+    subTab: 'camisa',
+    title: '6. ¡Hora de vestirse!',
+    body: 'Combina Camisa, Pantalones y Zapatos en el color que quieras, o elige un traje listo en Ropa completa y Looks. ¡También puedes guardar tus favoritos en Mis Outfits!',
+  },
+  {
+    id: 'av-poses',
+    targetSelector: '[data-tour="avatar-panel"]',
+    placement: 'left',
+    tab: 'pose',
+    title: '7. ¡Ponle actitud con una Pose!',
+    body: 'Escoge tu pose favorita para tu perfil. También tienes accesos rápidos justo debajo de tu personaje.',
+  },
+  {
+    id: 'av-stage',
+    targetSelector: '[data-tour="avatar-stage"]',
+    shape: 'circle',
+    placement: 'right',
+    title: '8. Tu espejo y herramientas rápidas',
+    body: 'Usa el botón superior para alternar entre el Salón de clases y el Espejo de cuerpo completo. En la esquina tienes Deshacer/Rehacer, y abajo el botón Aleatorio para looks sorpresa.',
+  },
+  {
+    id: 'av-name',
+    targetSelector: '[data-tour="avatar-name"]',
+    placement: 'right',
+    title: '9. Ponle tu nombre',
+    body: 'Escribe cómo quieres que aparezca tu nombre en DaniBridge.',
+  },
+  {
+    id: 'av-save',
+    targetSelector: '[data-tour="avatar-save"]',
+    placement: 'right',
+    title: '10. ¡Guárdalo y a cruzar el puente!',
+    body: '¡Quedaste brutal! Dale a Guardar personaje para entrar al mapa. Recuerda que podrás cambiar de ropa cuando quieras desde Mi Perfil.',
+    nextLabel: '¡Listo, guardar!',
+  },
+];
 
 const STUDIO_TABS = [
   { id: 'cuerpo', label: 'Cuerpo' },
@@ -291,6 +387,8 @@ export function AvatarCreator({
   onLogout,
   onDirtyChange,
   saveRef,
+  showTutorial = false,
+  onFinishTutorial,
 }) {
   const [config, setConfig] = useState(() => ({
     ...DEFAULT_AVATAR_CONFIG,
@@ -367,6 +465,19 @@ export function AvatarCreator({
   useEffect(() => {
     if (panelRef.current) panelRef.current.scrollTop = 0;
   }, [activeTab, bodySubTab, skinSubTab, faceSubTab, hairSubTab, accessorySubTab, clothingSubTab]);
+
+  const handleTutorialStepChange = useCallback((step) => {
+    if (!step?.tab) return;
+    setActiveTab(step.tab);
+    if (step.subTab) {
+      if (step.tab === 'cuerpo') setBodySubTab(step.subTab);
+      if (step.tab === 'piel') setSkinSubTab(step.subTab);
+      if (step.tab === 'ojos') setFaceSubTab(step.subTab);
+      if (step.tab === 'cabello') setHairSubTab(step.subTab);
+      if (step.tab === 'accesorios') setAccessorySubTab(step.subTab);
+      if (step.tab === 'ropa') setClothingSubTab(step.subTab);
+    }
+  }, []);
 
   // Actualización con soporte de Deshacer / Rehacer
   const commitConfig = useCallback((updater) => {
@@ -606,6 +717,7 @@ export function AvatarCreator({
           </div>
 
           <div
+            data-tour="avatar-stage"
             className={`db-avatar-stage ${
               stageMode === 'mirror' ? 'db-avatar-stage--mirror' : 'db-avatar-stage--classroom'
             }`}
@@ -675,7 +787,7 @@ export function AvatarCreator({
             ))}
           </div>
 
-          <label className="db-name-input">
+          <label className="db-name-input" data-tour="avatar-name">
             <span>Nombre visible en DaniBridge</span>
             <input
               type="text"
@@ -685,7 +797,7 @@ export function AvatarCreator({
             />
           </label>
 
-          <div className="db-studio__preview-actions">
+          <div className="db-studio__preview-actions" data-tour="avatar-tools">
             <button
               type="button"
               className="db-btn db-btn--wood"
@@ -711,6 +823,7 @@ export function AvatarCreator({
 
           <button
             type="button"
+            data-tour="avatar-save"
             className="db-btn db-btn--mint db-btn--full db-btn--lg"
             onClick={handleSave}
           >
@@ -733,7 +846,7 @@ export function AvatarCreator({
         </section>
 
         {/* Columna derecha: 7 etiquetas colgantes + columna vertical de sub-etiquetas + opciones */}
-        <section className="db-studio__controls">
+        <section className="db-studio__controls" data-tour="avatar-panel">
           <div className="db-studio__tabs-rail">
             <div className="db-studio__tabs">
               {STUDIO_TABS.map((t) => (
@@ -1448,6 +1561,14 @@ export function AvatarCreator({
           </div>
         </section>
       </div>
+
+      <SpotlightTutorial
+        steps={AVATAR_TUTORIAL_STEPS}
+        active={showTutorial}
+        onStepChange={handleTutorialStepChange}
+        onComplete={() => onFinishTutorial?.()}
+        onSkip={() => onFinishTutorial?.()}
+      />
     </main>
   );
 }
