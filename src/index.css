@@ -7356,3 +7356,14 @@ button {
   color: #e2e8f0;
   line-height: 1.45;
 }
+
+/* Mantener el personaje 100% iluminado y visible mientras el estudiante lo viste en el tutorial */
+.db-studio--tour-active [data-tour="avatar-stage"] {
+  position: relative;
+  z-index: 9510;
+  box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.75), 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.db-studio--tour-active .db-tour-card {
+  z-index: 9520;
+}

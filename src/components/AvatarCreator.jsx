@@ -141,8 +141,8 @@ const AVATAR_TUTORIAL_STEPS = [
     id: 'av-save',
     targetSelector: '[data-tour="avatar-save"]',
     placement: 'right',
-    title: '10. ¡A cruzar el puente!',
-    body: 'Guarda tu personaje (podrás editarlo cuando quieras en Mi Perfil).',
+    title: '10. ¡Qué personaje tan precioso!',
+    body: '¡Te quedó increíble, súper original y con todo el estilo! Dale a Guardar personaje para cruzar tu primer puente.',
     nextLabel: '¡Listo!',
   },
 ];
@@ -696,7 +696,11 @@ export function AvatarCreator({
   }, [activeTab, bodySubTab, skinSubTab, faceSubTab, hairSubTab, accessorySubTab, clothingSubTab]);
 
   return (
-    <main className={`db-studio ${isOnboarding ? 'db-studio--onboarding' : ''}`}>
+    <main
+      className={`db-studio ${isOnboarding ? 'db-studio--onboarding' : ''} ${
+        showTutorial ? 'db-studio--tour-active' : ''
+      }`}
+    >
       <div className="db-studio__shell">
         <span className="db-frame-corner db-frame-corner--tl" aria-hidden="true" />
         <span className="db-frame-corner db-frame-corner--tr" aria-hidden="true" />
