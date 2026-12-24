@@ -92,20 +92,43 @@ export function App() {
 
   const effectiveCompletedSet = React.useMemo(() => {
     if (isDirector) return new Set(levelLessonIds);
-    const merged = new Set(completedSet);
-    if (Array.isArray(sbStudentRow?.completed_ids)) {
-      sbStudentRow.completed_ids.forEach((id) => merged.add(id));
+    // Si el estudiante existe en Supabase, Supabase es la única fuente de verdad (no mezclar localStorage viejo)
+    if (sbStudentRow) {
+      const remote = new Set(
+        Array.isArray(sbStudentRow.completed_ids) ? sbStudentRow.completed_ids : []
+      );
+      missedLessonIds.forEach((id) => remote.delete(id));
+      return remote;
     }
-    return merged;
-  }, [isDirector, levelLessonIds, completedSet, sbStudentRow]);
+    return new Set(completedSet);
+  }, [isDirector, levelLessonIds, completedSet, sbStudentRow, missedLessonIds]);
+
+  const effectiveActiveLessonId = React.useMemo(() => {
+    if (isDirector) return activeLesson?.id || null;
+    if (sbStudentRow) {
+      return levelLessonIds.find((id) => !effectiveCompletedSet.has(id)) || null;
+    }
+    return activeLesson?.id || null;
+  }, [isDirector, sbStudentRow, levelLessonIds, effectiveCompletedSet, activeLesson]);
+
+  const effectiveActiveLesson = React.useMemo(() => {
+    if (!effectiveActiveLessonId) return activeLesson;
+    for (const crossing of crossings) {
+      const found = crossing.lessons.find((l) => l.id === effectiveActiveLessonId);
+      if (found) return found;
+    }
+    return activeLesson;
+  }, [effectiveActiveLessonId, crossings, activeLesson]);
 
   const getEffectiveLessonStatus = useCallback(
     (lessonId) => {
       if (isDirector) return 'completed';
+      if (missedLessonIds.has(lessonId)) return 'active';
       if (effectiveCompletedSet.has(lessonId)) return 'completed';
-      return getLessonStatus(lessonId);
+      if (lessonId === effectiveActiveLessonId) return 'active';
+      return 'locked';
     },
-    [isDirector, effectiveCompletedSet, getLessonStatus]
+    [isDirector, missedLessonIds, effectiveCompletedSet, effectiveActiveLessonId]
   );
 
   // Pop-ups diferidos al iniciar sesión (asistió vs no asistió)
@@ -541,7 +564,7 @@ export function App() {
       {activeTab === 'puente' ? (
         <BridgeMap
           crossings={crossings}
-          activeLesson={activeLesson}
+          activeLesson={effectiveActiveLesson}
           avatarConfig={currentAvatar}
           isLevelUnlocked={isLevelUnlocked}
           fogCleared={fogCleared}
