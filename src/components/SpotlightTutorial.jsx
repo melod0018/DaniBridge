@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Check,
   Gamepad2,
   Layers,
   MessageSquareQuote,
@@ -11,66 +12,166 @@ import {
   X,
 } from 'lucide-react';
 
+const PREVIEW_MODULES = [
+  {
+    id: 'grabada',
+    label: 'Clase grabada',
+    sub: 'Video DaniCall',
+    tip: 'Mira tu clase grabada cuando quieras, tipo YouTube.',
+    isCenter: true,
+  },
+  {
+    id: 'repaso',
+    label: 'Repaso / Mapa',
+    sub: 'Esquema visual',
+    tip: 'Resumen visual con audio, cero texto aburrido.',
+    color: '#25B8B0',
+    icon: Layers,
+  },
+  {
+    id: 'expresiones',
+    label: 'Expresiones / Lectura',
+    sub: 'Audio y contexto',
+    tip: 'Frases reales y mini-lecturas con pronunciación.',
+    color: '#48A9E6',
+    icon: MessageSquareQuote,
+  },
+  {
+    id: 'vocabulario',
+    label: 'Vocabulario',
+    sub: 'Tarjetas + audio',
+    tip: 'Tarjetas interactivas con trucos para recordar.',
+    color: '#F29F38',
+    icon: BookOpen,
+  },
+  {
+    id: 'juegos',
+    label: 'Juegos',
+    sub: 'Retos interactivos',
+    tip: 'Juegos rápidos para practicar lo de esa clase.',
+    color: '#A12A48',
+    icon: Gamepad2,
+  },
+];
+
 /**
- * Vista previa visual (solo lectura) de lo que desbloquea el estudiante al completar una clase.
- * Se muestra dentro del tutorial del mapa para que conozca el Hub de 5 botones desde el día 1.
+ * Vista previa interactiva de "Repasar clase": el estudiante toca cualquiera de los 5 botones
+ * para descubrir en 1 línea qué hace cada módulo.
  */
 export function ClassReviewPreviewVisual() {
+  const [selectedId, setSelectedId] = useState('grabada');
+  const active = PREVIEW_MODULES.find((m) => m.id === selectedId) || PREVIEW_MODULES[0];
+
   return (
-    <div className="db-tour-preview" aria-label="Vista previa de Repasar clase">
+    <div className="db-tour-preview" aria-label="Vista previa interactiva de Repasar clase">
       <div className="db-tour-preview__bar">
-        <span className="db-tour-preview__tag">CLASE COMPLETADA · REPASAR CLASE</span>
+        <span className="db-tour-preview__tag">TOCA CADA BOTÓN PARA EXPLORAR</span>
         <span className="db-tour-preview__pill">5 módulos</span>
       </div>
 
-      <div className="db-tour-preview__hub">
-        <div className="db-tour-preview__grid">
-          <div className="db-tour-preview__sat">
-            <span className="db-tour-preview__ico" style={{ background: '#25B8B0' }}>
-              <Layers size={13} color="#fff" />
-            </span>
-            <div>
-              <strong>Repaso / Mapa</strong>
-              <small>Esquema visual</small>
-            </div>
-          </div>
+      <div className="db-tour-preview__grid">
+        {PREVIEW_MODULES.map((mod) => {
+          const isSelected = mod.id === selectedId;
+          if (mod.isCenter) {
+            return (
+              <button
+                key={mod.id}
+                type="button"
+                className={`db-tour-preview__center ${isSelected ? 'is-selected' : ''}`}
+                onClick={() => setSelectedId(mod.id)}
+              >
+                <PlayCircle size={19} color="#fff" />
+                <strong>{mod.label}</strong>
+                <small>{mod.sub}</small>
+              </button>
+            );
+          }
+          const Icon = mod.icon;
+          return (
+            <button
+              key={mod.id}
+              type="button"
+              className={`db-tour-preview__sat ${isSelected ? 'is-selected' : ''}`}
+              onClick={() => setSelectedId(mod.id)}
+            >
+              <span className="db-tour-preview__ico" style={{ background: mod.color }}>
+                <Icon size={13} color="#fff" />
+              </span>
+              <div>
+                <strong>{mod.label}</strong>
+                <small>{mod.sub}</small>
+              </div>
+            </button>
+          );
+        })}
+      </div>
 
-          <div className="db-tour-preview__sat">
-            <span className="db-tour-preview__ico" style={{ background: '#48A9E6' }}>
-              <MessageSquareQuote size={13} color="#fff" />
-            </span>
-            <div>
-              <strong>Expresiones / Lectura</strong>
-              <small>Audio y contexto</small>
-            </div>
-          </div>
+      <div className="db-tour-preview__tip">
+        <strong>{active.label}:</strong> {active.tip}
+      </div>
+    </div>
+  );
+}
 
-          <div className="db-tour-preview__center">
-            <PlayCircle size={20} color="#fff" />
-            <strong>Clase grabada</strong>
-            <small>Video DaniCall</small>
-          </div>
+/**
+ * Widget interactivo de 2 botones: ¿Qué pasa si asistes vs. si faltas?
+ */
+function AttendanceToggleVisual() {
+  const [tab, setTab] = useState('attend');
+  return (
+    <div className="db-tour-toggle-box">
+      <div className="db-tour-toggle-btns">
+        <button
+          type="button"
+          className={`db-tour-toggle-btn ${tab === 'attend' ? 'is-active' : ''}`}
+          onClick={() => setTab('attend')}
+        >
+          ✅ Si asistes
+        </button>
+        <button
+          type="button"
+          className={`db-tour-toggle-btn ${tab === 'miss' ? 'is-active' : ''}`}
+          onClick={() => setTab('miss')}
+        >
+          📹 Si faltas
+        </button>
+      </div>
+      <div className="db-tour-toggle-result">
+        {tab === 'attend'
+          ? 'Tu teacher marca asistencia: el puente se pinta a color y tu personaje camina solito.'
+          : '¡Sin drama! Queda En construcción y la desbloqueas viendo la clase grabada.'}
+      </div>
+    </div>
+  );
+}
 
-          <div className="db-tour-preview__sat">
-            <span className="db-tour-preview__ico" style={{ background: '#F29F38' }}>
-              <BookOpen size={13} color="#fff" />
-            </span>
-            <div>
-              <strong>Vocabulario</strong>
-              <small>Tarjetas + audio</small>
-            </div>
-          </div>
-
-          <div className="db-tour-preview__sat">
-            <span className="db-tour-preview__ico" style={{ background: '#A12A48' }}>
-              <Gamepad2 size={13} color="#fff" />
-            </span>
-            <div>
-              <strong>Juegos</strong>
-              <small>Retos interactivos</small>
-            </div>
-          </div>
-        </div>
+/**
+ * Widget interactivo de 2 chips: Clase 5 (Checkpoint) vs. Clase 10 (Bridge Check)
+ */
+function MilestonesToggleVisual() {
+  const [tab, setTab] = useState('c5');
+  return (
+    <div className="db-tour-toggle-box">
+      <div className="db-tour-toggle-btns">
+        <button
+          type="button"
+          className={`db-tour-toggle-btn ${tab === 'c5' ? 'is-active' : ''}`}
+          onClick={() => setTab('c5')}
+        >
+          🛡️ Clase 5 · Checkpoint
+        </button>
+        <button
+          type="button"
+          className={`db-tour-toggle-btn ${tab === 'c10' ? 'is-active' : ''}`}
+          onClick={() => setTab('c10')}
+        >
+          🏆 Clase 10 · Bridge Check
+        </button>
+      </div>
+      <div className="db-tour-toggle-result">
+        {tab === 'c5'
+          ? 'Cruzas la torre central con un mini-repaso de mitad de puente.'
+          : 'Reto final de 4 habilidades para terminar el puente y pasar al siguiente Crossing.'}
       </div>
     </div>
   );
@@ -78,33 +179,31 @@ export function ClassReviewPreviewVisual() {
 
 /**
  * Tutorial interactivo con efecto Foco / Spotlight:
- * - Oscurece el resto de la pantalla en negro y recorta un círculo/área iluminada sobre el elemento objetivo.
- * - Deja el área iluminada 100% clickeable (pointer-events: none en el foco) para que el estudiante
- *   pueda elegir su ropa, cabello, rasgos y pose en tiempo real mientras avanza por la guía.
+ * - Textos ultracortos (1 línea) + botones interactivos para que nunca canse leer.
+ * - Deja el área iluminada 100% clickeable para que el estudiante vista su personaje en vivo.
  */
 export function SpotlightTutorial({
   steps = [],
   active = false,
+  actionDone = false,
   onStepChange,
   onComplete,
   onSkip,
 }) {
   const [stepIdx, setStepIdx] = useState(0);
   const [rect, setRect] = useState(null);
-  const [cardSize, setCardSize] = useState({ width: 340, height: 220 });
+  const [cardSize, setCardSize] = useState({ width: 330, height: 200 });
   const cardRef = useRef(null);
 
   const step = steps[stepIdx] || null;
   const total = steps.length;
 
-  // Reiniciar al paso 0 cada vez que se activa el tutorial
   useEffect(() => {
     if (active) {
       setStepIdx(0);
     }
   }, [active]);
 
-  // Avisar al componente padre cuando cambia el paso (ej. para abrir la pestaña/subpestaña exacta en el Armario)
   useEffect(() => {
     if (!active || !step) return;
     onStepChange?.(step, stepIdx);
@@ -128,7 +227,10 @@ export function SpotlightTutorial({
     const pad = step.padding ?? 10;
     const isCircle = step.shape === 'circle';
     if (isCircle) {
-      const size = Math.min(Math.max(r.width, r.height) + pad * 2, Math.min(window.innerWidth, window.innerHeight) * 0.72);
+      const size = Math.min(
+        Math.max(r.width, r.height) + pad * 2,
+        Math.min(window.innerWidth, window.innerHeight) * 0.72
+      );
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
       setRect({
@@ -151,7 +253,6 @@ export function SpotlightTutorial({
 
   useEffect(() => {
     if (!active) return undefined;
-    // Medir al instante y un frame después (por si el padre acaba de cambiar de pestaña)
     measureTarget();
     const t1 = setTimeout(measureTarget, 80);
     const t2 = setTimeout(measureTarget, 260);
@@ -190,7 +291,6 @@ export function SpotlightTutorial({
     if (!isFirst) setStepIdx((i) => i - 1);
   };
 
-  // Calcular posición óptima del pop-up sin tapar el foco ni salirse de pantalla
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
   const margin = 14;
@@ -203,8 +303,8 @@ export function SpotlightTutorial({
       transform: 'translate(-50%, -50%)',
     };
   } else {
-    const cw = Math.min(cardSize.width || 340, vw - margin * 2);
-    const ch = cardSize.height || 210;
+    const cw = Math.min(cardSize.width || 330, vw - margin * 2);
+    const ch = cardSize.height || 190;
     const spaceRight = vw - (rect.left + rect.width);
     const spaceLeft = rect.left;
     const spaceBottom = vh - (rect.top + rect.height);
@@ -238,7 +338,6 @@ export function SpotlightTutorial({
       left = rect.left + rect.width + margin;
       top = Math.max(margin, Math.min(vh - ch - margin, rect.top + rect.height / 2 - ch / 2));
     } else {
-      // Fallback seguro en pantallas muy pequeñas: esquina inferior centrada
       left = Math.max(margin, (vw - cw) / 2);
       top = Math.max(margin, vh - ch - margin);
     }
@@ -248,7 +347,6 @@ export function SpotlightTutorial({
 
   return (
     <div className="db-tour-root" data-camera-ignore="true">
-      {/* Fondo oscuro completo cuando no hay foco específico (ej. Bienvenida o Vista previa) */}
       {!rect ? (
         <div className="db-tour-backdrop" />
       ) : (
@@ -263,7 +361,6 @@ export function SpotlightTutorial({
         />
       )}
 
-      {/* Tarjeta flotante de instrucciones */}
       <div
         ref={cardRef}
         className={`db-tour-card ${step.wide ? 'db-tour-card--wide' : ''}`}
@@ -272,12 +369,20 @@ export function SpotlightTutorial({
         aria-modal="true"
       >
         <div className="db-tour-card__top">
-          <span className="db-tour-step-pill">
-            <Sparkles size={12} />
-            <span>
-              Paso {stepIdx + 1} de {total}
+          <div className="db-tour-pills-row">
+            <span className="db-tour-step-pill">
+              <Sparkles size={12} />
+              <span>
+                {stepIdx + 1} / {total}
+              </span>
             </span>
-          </span>
+            {actionDone && (
+              <span className="db-tour-done-pill">
+                <Check size={12} strokeWidth={3} />
+                <span>¡Genial!</span>
+              </span>
+            )}
+          </div>
           <button
             type="button"
             className="db-tour-skip-x"
@@ -294,11 +399,11 @@ export function SpotlightTutorial({
         </div>
 
         <h3 className="db-tour-card__title">{step.title}</h3>
-        <p className="db-tour-card__body">{step.body}</p>
+        {step.body && <p className="db-tour-card__body">{step.body}</p>}
 
         {step.extra === 'class-preview' && <ClassReviewPreviewVisual />}
-
-        {step.hint && <p className="db-tour-card__hint">{step.hint}</p>}
+        {step.extra === 'attendance-toggle' && <AttendanceToggleVisual />}
+        {step.extra === 'milestones-toggle' && <MilestonesToggleVisual />}
 
         <div className="db-tour-card__actions">
           <button
@@ -306,7 +411,7 @@ export function SpotlightTutorial({
             className="db-tour-link-skip"
             onClick={() => (onSkip ? onSkip() : onComplete?.())}
           >
-            Saltar guía
+            Saltar
           </button>
 
           <div className="db-tour-nav-btns">
@@ -317,7 +422,7 @@ export function SpotlightTutorial({
               </button>
             )}
             <button type="button" className="db-btn db-btn--primary db-btn--sm" onClick={handleNext}>
-              <span>{step.nextLabel || (isLast ? '¡Entendido!' : 'Siguiente')}</span>
+              <span>{step.nextLabel || (isLast ? '¡Listo!' : 'Siguiente')}</span>
               {!isLast && <ArrowRight size={13} />}
             </button>
           </div>

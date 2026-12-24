@@ -56,8 +56,8 @@ const AVATAR_TUTORIAL_STEPS = [
   {
     id: 'av-welcome',
     targetSelector: null,
-    title: '¡Hey! Bienvenido a DaniBridge',
-    body: 'Antes de cruzar tu primer puente en inglés, vamos a crear tu personaje juntos. Yo te voy abriendo cada sección del armario y tú solo escoges lo que más se parezca a ti. ¿Listo?',
+    title: '¡Crea tu personaje!',
+    body: 'Yo te abro cada sección y tú solo tocas lo que más te guste.',
     nextLabel: '¡Empecemos!',
   },
   {
@@ -66,8 +66,8 @@ const AVATAR_TUTORIAL_STEPS = [
     placement: 'left',
     tab: 'cuerpo',
     subTab: 'tono',
-    title: '1. Tu tono de piel y cuerpo',
-    body: 'Empecemos por la base: elige tu Tono de piel. A la izquierda también tienes Complexión, Movilidad (de pie, muletas o silla de ruedas), Implante y Prótesis. ¡Escoge lo tuyo y dale a Siguiente!',
+    title: '1. Tono de piel y cuerpo',
+    body: 'Toca tu tono de piel (y explora Complexión o Movilidad si quieres).',
   },
   {
     id: 'av-rasgos',
@@ -75,8 +75,8 @@ const AVATAR_TUTORIAL_STEPS = [
     placement: 'left',
     tab: 'piel',
     subTab: 'pecas',
-    title: '2. Detalles únicos (Rasgos)',
-    body: '¿Tienes pecas, lunar, rubor o vitíligo? Cambia entre las subpestañas para agregarlos o déjalo limpio si prefieres.',
+    title: '2. Rasgos únicos',
+    body: '¿Pecas, lunar, rubor o vitíligo? Toca uno o sigue de largo.',
   },
   {
     id: 'av-rostro',
@@ -84,8 +84,8 @@ const AVATAR_TUTORIAL_STEPS = [
     placement: 'left',
     tab: 'ojos',
     subTab: 'rostro',
-    title: '3. Dale vida a tu rostro',
-    body: 'Aquí armas toda tu cara: forma de Cabeza, color y forma de Ojos (¡incluso heterocromía!), Cejas, Nariz y Boca. Toca cada subpestaña para probar hasta que digas: "¡Ese soy yo!"',
+    title: '3. Tu rostro',
+    body: 'Elige forma de cabeza, ojos, cejas, nariz y boca.',
   },
   {
     id: 'av-cabello',
@@ -93,8 +93,8 @@ const AVATAR_TUTORIAL_STEPS = [
     placement: 'left',
     tab: 'cabello',
     subTab: 'color',
-    title: '4. Tu corte y color de cabello',
-    body: 'Primero elige tu Color de cabello, luego pasa a Estilo y usa los filtros de largo y textura para encontrar tu corte ideal. Si usas barba o bigote, también tienes Vello facial.',
+    title: '4. Cabello',
+    body: 'Escoge tu color y pasa a Estilo para buscar tu corte ideal.',
   },
   {
     id: 'av-accesorios',
@@ -102,8 +102,8 @@ const AVATAR_TUTORIAL_STEPS = [
     placement: 'left',
     tab: 'accesorios',
     subTab: 'gafas',
-    title: '5. El toque extra: Accesorios',
-    body: '¿Usas Gafas, Aretes, Gorras, Diademas, Hiyab o Audífonos? Cada subpestaña tiene sus propios estilos y colores para combinar.',
+    title: '5. Accesorios',
+    body: 'Prueba gafas, gorras, aretes, diademas, hiyab o audífonos.',
   },
   {
     id: 'av-ropa',
@@ -112,38 +112,38 @@ const AVATAR_TUTORIAL_STEPS = [
     tab: 'ropa',
     subTab: 'camisa',
     title: '6. ¡Hora de vestirse!',
-    body: 'Combina Camisa, Pantalones y Zapatos en el color que quieras, o elige un traje listo en Ropa completa y Looks. ¡También puedes guardar tus favoritos en Mis Outfits!',
+    body: 'Combina camisa, pantalones y zapatos, o elige un traje en Ropa completa.',
   },
   {
     id: 'av-poses',
     targetSelector: '[data-tour="avatar-panel"]',
     placement: 'left',
     tab: 'pose',
-    title: '7. ¡Ponle actitud con una Pose!',
-    body: 'Escoge tu pose favorita para tu perfil. También tienes accesos rápidos justo debajo de tu personaje.',
+    title: '7. ¡Ponle pose!',
+    body: 'Toca tu pose favorita para tu perfil.',
   },
   {
     id: 'av-stage',
     targetSelector: '[data-tour="avatar-stage"]',
     shape: 'circle',
     placement: 'right',
-    title: '8. Tu espejo y herramientas rápidas',
-    body: 'Usa el botón superior para alternar entre el Salón de clases y el Espejo de cuerpo completo. En la esquina tienes Deshacer/Rehacer, y abajo el botón Aleatorio para looks sorpresa.',
+    title: '8. Salón, Espejo y Deshacer',
+    body: 'Alterna entre Salón y Espejo arriba, o usa Deshacer / Aleatorio.',
   },
   {
     id: 'av-name',
     targetSelector: '[data-tour="avatar-name"]',
     placement: 'right',
-    title: '9. Ponle tu nombre',
-    body: 'Escribe cómo quieres que aparezca tu nombre en DaniBridge.',
+    title: '9. Tu nombre',
+    body: 'Escribe cómo quieres aparecer en DaniBridge.',
   },
   {
     id: 'av-save',
     targetSelector: '[data-tour="avatar-save"]',
     placement: 'right',
-    title: '10. ¡Guárdalo y a cruzar el puente!',
-    body: '¡Quedaste brutal! Dale a Guardar personaje para entrar al mapa. Recuerda que podrás cambiar de ropa cuando quieras desde Mi Perfil.',
-    nextLabel: '¡Listo, guardar!',
+    title: '10. ¡A cruzar el puente!',
+    body: 'Guarda tu personaje (podrás editarlo cuando quieras en Mi Perfil).',
+    nextLabel: '¡Listo!',
   },
 ];
 
@@ -1565,6 +1565,7 @@ export function AvatarCreator({
       <SpotlightTutorial
         steps={AVATAR_TUTORIAL_STEPS}
         active={showTutorial}
+        actionDone={isDirty}
         onStepChange={handleTutorialStepChange}
         onComplete={() => onFinishTutorial?.()}
         onSkip={() => onFinishTutorial?.()}

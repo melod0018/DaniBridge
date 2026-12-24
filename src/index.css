@@ -7256,3 +7256,103 @@ button {
   font-size: 9.5px;
   color: #64748b;
 }
+
+/* Botones interactivos dentro del tutorial */
+.db-tour-pills-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.db-tour-done-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #14532d;
+  background: #86efac;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.db-tour-preview__center,
+.db-tour-preview__sat {
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: transform 130ms ease, box-shadow 130ms ease, border-color 130ms ease;
+}
+
+.db-tour-preview__center {
+  border: 2px solid transparent;
+}
+
+.db-tour-preview__center.is-selected {
+  border-color: #0f172a;
+  box-shadow: 0 0 0 2px #5eead4;
+}
+
+.db-tour-preview__sat.is-selected {
+  border-color: #25b8b0;
+  background: #f0fdfa;
+  box-shadow: 0 4px 12px rgba(37, 184, 176, 0.22);
+}
+
+.db-tour-preview__tip {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  padding: 7px 10px;
+  border-radius: 9px;
+}
+
+.db-tour-preview__tip strong {
+  color: #5eead4;
+}
+
+.db-tour-toggle-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.db-tour-toggle-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.db-tour-toggle-btn {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.db-tour-toggle-btn:hover {
+  border-color: #5eead4;
+  color: #ffffff;
+}
+
+.db-tour-toggle-btn.is-active {
+  background: rgba(37, 184, 176, 0.2);
+  border-color: #25b8b0;
+  color: #ffffff;
+}
+
+.db-tour-toggle-result {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(94, 234, 212, 0.25);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
