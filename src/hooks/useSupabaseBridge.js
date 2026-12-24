@@ -64,7 +64,7 @@ export function useSupabaseBridge() {
       await supabase.auth.signOut();
       setDirectorSession(null);
       setDirectorAuthError(
-        `Acceso denegado para "${email}". Solo se permite ${DIRECTOR_GOOGLE_EMAIL}.`
+        'Acceso denegado. Esta cuenta no está autorizada para ingresar.'
       );
       return;
     }
