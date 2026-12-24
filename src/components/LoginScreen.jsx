@@ -240,7 +240,7 @@ export function LoginScreen({
               </button>
 
               <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 10, textAlign: 'center' }}>
-                Cuenta exclusiva: <strong>danibridgeacademy@gmail.com</strong>. La gestión de estudiantes ahora se realiza en <strong>DaniCenter</strong>.
+                Acceso restringido únicamente a cuentas autorizadas de dirección.
               </p>
             </div>
           )}
