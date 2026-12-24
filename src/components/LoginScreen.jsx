@@ -22,9 +22,8 @@ import { DEFAULT_AVATAR_CONFIG } from '../data/avatarOptions';
 export function LoginScreen({
   accounts,
   onLoginStudent,
-  onVerifyDirector,
-  onCreateStudentAccount,
-  onDeleteStudentAccount,
+  onDirectorGoogleLogin,
+  directorAuthError = '',
 }) {
   const [mode, setMode] = useState('student'); // 'student' | 'teacher' | 'director'
   const [code, setCode] = useState('');
@@ -220,175 +219,29 @@ export function LoginScreen({
                 <ArrowRight size={16} />
               </button>
             </form>
-          ) : !directorAuthed ? (
-            <form className="db-form" onSubmit={handleDirectorLogin}>
-              <h3>Panel del Director</h3>
+          ) : (
+            <div className="db-form">
+              <h3>Acceso de Dirección</h3>
               <p className="db-form__sub">
-                Crea y gestiona los códigos y contraseñas de tus estudiantes.
+                Ingresa con tu cuenta oficial de Google para ver todos los niveles completados, explorar profesores y estudiantes activos, y confirmar ascensos de nivel.
               </p>
 
-              <label className="db-field">
-                <span>Correo o código de director</span>
-                <input
-                  type="text"
-                  placeholder="director.danibridge@gmail.com"
-                  value={dirCode}
-                  onChange={(e) => setDirCode(e.target.value)}
-                  required
-                />
-              </label>
+              {(dirError || directorAuthError) && (
+                <div className="db-form-error">{dirError || directorAuthError}</div>
+              )}
 
-              <label className="db-field">
-                <span>Contraseña</span>
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  value={dirPass}
-                  onChange={(e) => setDirPass(e.target.value)}
-                  required
-                />
-              </label>
-
-              {dirError && <div className="db-form-error">{dirError}</div>}
-
-              <button type="submit" className="db-btn db-btn--primary db-btn--full db-btn--lg">
-                <span>Abrir panel de códigos</span>
-                <ArrowRight size={16} />
+              <button
+                type="button"
+                className="db-btn db-btn--primary db-btn--full db-btn--lg"
+                onClick={() => onDirectorGoogleLogin?.()}
+              >
+                <ShieldCheck size={17} />
+                <span>Iniciar sesión con Google (Director)</span>
               </button>
-            </form>
-          ) : (
-            <div className="db-director-panel">
-              <div className="db-director-panel__head">
-                <h3>Códigos de Acceso</h3>
-                <button
-                  type="button"
-                  className="db-btn db-btn--outline db-btn--sm"
-                  onClick={() => setDirectorAuthed(false)}
-                >
-                  Salir
-                </button>
-              </div>
 
-              <form className="db-director-form" onSubmit={handleCreateAccount}>
-                <select
-                  value={newRole}
-                  onChange={(e) => {
-                    const nextRole = e.target.value;
-                    setNewRole(nextRole);
-                    if (nextRole === 'teacher' && newName.trim() && !emailManuallyEdited) {
-                      setNewEmail(buildTeacherEmailFromName(newName));
-                    } else if (nextRole === 'student' && !emailManuallyEdited) {
-                      setNewEmail('');
-                    }
-                  }}
-                >
-                  <option value="student">Estudiante</option>
-                  <option value="teacher">Profesor</option>
-                </select>
-                <input
-                  type="text"
-                  placeholder={newRole === 'teacher' ? 'Nombre completo (ej. Daniel Melo)' : 'Nombre completo (ej. Karen Alvarado)'}
-                  value={newName}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setNewName(val);
-                    if (newRole === 'teacher' && !emailManuallyEdited) {
-                      setNewEmail(buildTeacherEmailFromName(val));
-                    }
-                  }}
-                  required
-                />
-                <input
-                  type="email"
-                  className="db-director-form__full"
-                  placeholder={
-                    newRole === 'teacher'
-                      ? 'teacher.nombre.apellido.danibridge@gmail.com'
-                      : 'Correo personal del estudiante (ej. nombre@gmail.com)'
-                  }
-                  value={newEmail}
-                  onChange={(e) => {
-                    setNewEmail(e.target.value);
-                    setEmailManuallyEdited(true);
-                  }}
-                  required
-                />
-                <input
-                  type="text"
-                  placeholder={newRole === 'teacher' ? 'Código (ej. DB-P26-7M4K)' : 'Código (ej. DB-E26-5K8R)'}
-                  value={newCode}
-                  onChange={(e) => setNewCode(e.target.value)}
-                  required
-                />
-                <input
-                  type="text"
-                  placeholder="Contraseña"
-                  value={newPass}
-                  onChange={(e) => setNewPass(e.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  className="db-btn db-btn--outline db-director-form__full"
-                  onClick={() => handleGenerateCredentials(newRole)}
-                >
-                  <Sparkles size={14} />
-                  <span>Generar código y contraseña aleatorios</span>
-                </button>
-                <select
-                  className="db-director-form__full"
-                  value={newLevel}
-                  onChange={(e) => setNewLevel(e.target.value)}
-                >
-                  {COURSE_LEVELS.map((lvl) => (
-                    <option key={lvl.id} value={lvl.code}>
-                      {lvl.code}
-                    </option>
-                  ))}
-                </select>
-                <button type="submit" className="db-btn db-btn--primary db-btn--full db-director-form__full">
-                  <UserPlus size={14} />
-                  <span>{newRole === 'teacher' ? 'Crear acceso de profesor' : 'Crear acceso de estudiante'}</span>
-                </button>
-              </form>
-
-              {dirError && <div className="db-form-error">{dirError}</div>}
-              {dirNotice && <div className="db-form-ok">{dirNotice}</div>}
-
-              <div className="db-account-list">
-                {accounts.map((acc) => (
-                  <div key={acc.code} className="db-account-row">
-                    <div>
-                      <strong>{acc.name}</strong>{' '}
-                      <span className="db-role-pill">
-                        {acc.role === 'teacher' ? 'Profesor' : 'Estudiante'}
-                      </span>
-                      <span className="db-account-row__email">{acc.email}</span>
-                      <span className="db-account-row__meta">
-                        <code>{acc.code}</code> · <code>{acc.password}</code> · {acc.level}
-                      </span>
-                    </div>
-                    <div className="db-account-row__actions">
-                      <button
-                        type="button"
-                        className="db-icon-btn"
-                        title="Copiar correo, código y contraseña"
-                        onClick={() => handleCopyAccess(acc)}
-                      >
-                        {copiedCode === acc.code ? <Check size={14} color="#25B8B0" /> : <Copy size={14} />}
-                      </button>
-                      <button
-                        type="button"
-                        className="db-icon-btn"
-                        title="Eliminar acceso"
-                        onClick={() => onDeleteStudentAccount(acc.code)}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 10, textAlign: 'center' }}>
+                Cuenta exclusiva: <strong>danibridgeacademy@gmail.com</strong>. La gestión de estudiantes ahora se realiza en <strong>DaniCenter</strong>.
+              </p>
             </div>
           )}
         </div>

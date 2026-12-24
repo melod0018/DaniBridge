@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { GrammarBuildHub } from './lesson/GrammarBuildHub';
+import { RecordedClassRecovery } from './RecordedClassRecovery';
 
 /**
  * Modal interactivo de clase:
@@ -23,6 +24,9 @@ import { GrammarBuildHub } from './lesson/GrammarBuildHub';
 export function LessonModal({
   lesson,
   isCompleted,
+  isMissed = false,
+  classSession = null,
+  onMarkClassWatched,
   canCompleteLesson = false,
   completedActivityIds = [],
   onCompleteActivity,
@@ -63,6 +67,12 @@ export function LessonModal({
                 lesson={lesson}
                 completedActivityIds={completedActivityIds}
                 onCompleteActivity={onCompleteActivity}
+              />
+            ) : isMissed ? (
+              <RecordedClassRecovery
+                lesson={lesson}
+                session={classSession}
+                onMarkWatched={onMarkClassWatched}
               />
             ) : (
               <div className="db-attendance-lock">

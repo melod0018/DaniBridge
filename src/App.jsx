@@ -4,6 +4,8 @@ import { LEVEL_START_INDEX } from './data/courseData';
 import { getLessonWorldPosition, getCrossingWorldCenter } from './data/mapGeometry';
 import { useCourseProgress } from './hooks/useCourseProgress';
 import { useStudentSession } from './hooks/useStudentSession';
+import { useSupabaseBridge } from './hooks/useSupabaseBridge';
+import { DirectorSidebar } from './components/DirectorSidebar';
 import { TopBar } from './components/TopBar';
 import { BottomBar } from './components/BottomBar';
 import { BridgeMap } from './components/BridgeMap';
@@ -53,7 +55,90 @@ export function App() {
     resetProgress,
   } = useCourseProgress();
 
-  const isTeacher = currentStudent?.role === 'teacher';
+  const {
+    directorSession,
+    directorAuthError,
+    sbTeachers,
+    sbGroups,
+    sbStudents,
+    sbSessions,
+    sbAttendance,
+    sbPromotions,
+    loginDirectorWithGoogle,
+    logoutDirectorGoogle,
+    confirmPromotion,
+    clearPendingCelebrations,
+    clearPendingMissed,
+    markClassWatched,
+  } = useSupabaseBridge();
+
+  const isDirector = Boolean(directorSession);
+  const activeUser = directorSession || currentStudent;
+  const isTeacher = activeUser?.role === 'teacher' || isDirector;
+
+  // Fila remota del estudiante actual en Supabase (si existe)
+  const sbStudentRow = !isDirector && currentStudent?.role === 'student'
+    ? sbStudents.find((s) => String(s.code || '').toUpperCase() === String(currentStudent.code || '').toUpperCase()) || null
+    : null;
+
+  const missedLessonIds = React.useMemo(() => {
+    if (!sbStudentRow) return new Set();
+    return new Set(
+      sbAttendance
+        .filter((a) => a.student_id === sbStudentRow.id && a.status === 'absent')
+        .map((a) => a.lesson_id)
+    );
+  }, [sbStudentRow, sbAttendance]);
+
+  const effectiveCompletedSet = React.useMemo(() => {
+    if (isDirector) return new Set(levelLessonIds);
+    const merged = new Set(completedSet);
+    if (Array.isArray(sbStudentRow?.completed_ids)) {
+      sbStudentRow.completed_ids.forEach((id) => merged.add(id));
+    }
+    return merged;
+  }, [isDirector, levelLessonIds, completedSet, sbStudentRow]);
+
+  const getEffectiveLessonStatus = useCallback(
+    (lessonId) => {
+      if (isDirector) return 'completed';
+      if (effectiveCompletedSet.has(lessonId)) return 'completed';
+      return getLessonStatus(lessonId);
+    },
+    [isDirector, effectiveCompletedSet, getLessonStatus]
+  );
+
+  // Pop-ups diferidos al iniciar sesión (asistió vs no asistió)
+  const [loginPopup, setLoginPopup] = useState(null); // { type: 'celebration'|'missed', lessonIds: [] }
+  const checkedLoginRef = useRef(null);
+
+  useEffect(() => {
+    if (!sbStudentRow?.id) return;
+    if (checkedLoginRef.current === sbStudentRow.id) return;
+    checkedLoginRef.current = sbStudentRow.id;
+    const cel = Array.isArray(sbStudentRow.pending_celebration_lessons)
+      ? sbStudentRow.pending_celebration_lessons
+      : [];
+    const miss = Array.isArray(sbStudentRow.pending_missed_lessons)
+      ? sbStudentRow.pending_missed_lessons
+      : [];
+    if (cel.length > 0) {
+      setLoginPopup({ type: 'celebration', lessonIds: cel });
+    } else if (miss.length > 0) {
+      setLoginPopup({ type: 'missed', lessonIds: miss });
+    }
+  }, [sbStudentRow]);
+
+  const handleLoginWithRemote = useCallback(
+    (rawId, rawPass, expectedRole) => {
+      const remoteAccounts = [
+        ...sbStudents.map((s) => ({ ...s, role: 'student', avatarConfigured: s.avatar_configured })),
+        ...sbTeachers.map((t) => ({ ...t, role: 'teacher', level: 'Todos los niveles', avatarConfigured: true })),
+      ];
+      return loginStudent(rawId, rawPass, expectedRole, remoteAccounts);
+    },
+    [loginStudent, sbStudents, sbTeachers]
+  );
   const [teacherMode, setTeacherMode] = useState('full'); // 'full' | 'simulate'
   const [viewedLevelId, setViewedLevelId] = useState('starter-kit');
   const currentLevel =
@@ -327,20 +412,19 @@ export function App() {
   }, [clearTimers, resetProgress]);
 
   // 1. Si no hay estudiante autenticado -> Pantalla de ingreso por Código + Contraseña (y Panel Director)
-  if (!currentStudent) {
+  if (!activeUser) {
     return (
       <LoginScreen
         accounts={accounts}
-        onLoginStudent={loginStudent}
-        onVerifyDirector={verifyDirector}
-        onCreateStudentAccount={createStudentAccount}
-        onDeleteStudentAccount={deleteStudentAccount}
+        onLoginStudent={handleLoginWithRemote}
+        onDirectorGoogleLogin={loginDirectorWithGoogle}
+        directorAuthError={directorAuthError}
       />
     );
   }
 
   // 2. Primer ingreso del estudiante -> Estudio de Creación de Personaje
-  if (needsOnboarding) {
+  if (!isDirector && needsOnboarding) {
     return (
       <div className="db-app">
         <AvatarCreator
@@ -435,9 +519,24 @@ export function App() {
         activeCrossing={activeCrossing}
         activeCrossingStats={activeCrossingStats}
         streak={streak}
-        userName={currentStudent.name}
+        userName={activeUser.name}
         avatarConfig={currentAvatar}
       />
+
+      {isDirector && activeTab === 'puente' && (
+        <DirectorSidebar
+          teachers={sbTeachers}
+          groups={sbGroups}
+          students={sbStudents}
+          promotions={sbPromotions}
+          viewedLevelId={viewedLevelId}
+          onSelectLevel={(lvlId) => {
+            const found = levels.find((l) => l.id === lvlId);
+            if (found) handleSelectLevel(found);
+          }}
+          onConfirmPromotion={confirmPromotion}
+        />
+      )}
 
       {activeTab === 'puente' ? (
         <BridgeMap
@@ -452,7 +551,7 @@ export function App() {
           studentTestAccept={false}
           studentTestJump={false}
           onCenteredLevelChange={setViewedLevelId}
-          getLessonStatus={getLessonStatus}
+          getLessonStatus={getEffectiveLessonStatus}
           getCrossingStats={getCrossingStats}
           animState={animState}
           isAnimating={isAnimating}
@@ -486,7 +585,11 @@ export function App() {
           onSave={(cfg, name) => saveStudentAvatar(cfg, name)}
           onLogout={() =>
             guardAvatarExit(() => {
-              logoutStudent();
+              if (isDirector) {
+                logoutDirectorGoogle();
+              } else {
+                logoutStudent();
+              }
               setActiveTab('puente');
             })
           }
@@ -521,13 +624,88 @@ export function App() {
 
       <LessonModal
         lesson={modalLesson}
-        isCompleted={modalLesson ? getLessonStatus(modalLesson.id) === 'completed' : false}
+        isCompleted={modalLesson ? getEffectiveLessonStatus(modalLesson.id) === 'completed' : false}
+        isMissed={modalLesson ? missedLessonIds.has(modalLesson.id) : false}
+        classSession={
+          modalLesson && sbStudentRow
+            ? sbSessions.find(
+                (cs) => cs.group_id === sbStudentRow.group_id && cs.lesson_id === modalLesson.id
+              ) || null
+            : null
+        }
+        onMarkClassWatched={async (lesson, watchedSecs) => {
+          if (sbStudentRow) {
+            await markClassWatched(sbStudentRow, lesson.id, watchedSecs);
+          }
+          handleCompleteLesson(lesson);
+        }}
         canCompleteLesson={isTeacher}
         completedActivityIds={modalLesson ? completedActivities[modalLesson.id] || [] : []}
         onCompleteActivity={markActivityCompleted}
         onClose={() => setModalLesson(null)}
         onComplete={handleCompleteLesson}
       />
+
+      {/* Pop-up diferido al iniciar sesión: Asistió (celebración) o No asistió (clase grabada) */}
+      {loginPopup && (
+        <div
+          className="db-modal-backdrop"
+          onClick={async () => {
+            const pop = loginPopup;
+            setLoginPopup(null);
+            if (sbStudentRow?.id) {
+              if (pop.type === 'celebration') {
+                await clearPendingCelebrations(sbStudentRow.id);
+                const lastId = pop.lessonIds[pop.lessonIds.length - 1];
+                const info = findLessonById(lastId);
+                if (info?.lesson) handleCompleteLesson(info.lesson);
+              } else {
+                await clearPendingMissed(sbStudentRow.id);
+              }
+            }
+          }}
+          data-camera-ignore="true"
+        >
+          <div
+            className="db-modal db-unsaved-modal"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            style={{ textAlign: 'center', maxWidth: 420 }}
+          >
+            <h3 style={{ marginBottom: 10 }}>
+              {loginPopup.type === 'celebration'
+                ? '🎉 ¡Lo lograste! ¡Completaste la clase!'
+                : '📹 No pudiste asistir a tu última clase'}
+            </h3>
+            <p style={{ lineHeight: 1.55, marginBottom: 18 }}>
+              {loginPopup.type === 'celebration'
+                ? '¡Cada vez estás más cerca de completar el puente final! Tus juegos de repaso ya están desbloqueados.'
+                : '¡No pasa nada! Puedes desbloquearla viendo la clase grabada. Solo haz clic en el número de la clase en construcción y ahí te aparecerá para verla.'}
+            </p>
+            <button
+              type="button"
+              className="db-btn db-btn--primary db-btn--full"
+              onClick={async () => {
+                const pop = loginPopup;
+                setLoginPopup(null);
+                if (sbStudentRow?.id) {
+                  if (pop.type === 'celebration') {
+                    await clearPendingCelebrations(sbStudentRow.id);
+                    const lastId = pop.lessonIds[pop.lessonIds.length - 1];
+                    const info = findLessonById(lastId);
+                    if (info?.lesson) handleCompleteLesson(info.lesson);
+                  } else {
+                    await clearPendingMissed(sbStudentRow.id);
+                  }
+                }
+              }}
+            >
+              {loginPopup.type === 'celebration' ? '¡Vamos al puente!' : 'Entendido, ir a ver la clase'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Pop-up de confirmación al intentar salir del editor de personaje sin guardar */}
       {pendingExitAction && (

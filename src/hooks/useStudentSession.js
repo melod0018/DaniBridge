@@ -86,14 +86,15 @@ export function useStudentSession() {
   const needsOnboarding = Boolean(currentStudent && !currentStudent.avatarConfigured);
 
   const loginStudent = useCallback(
-    (rawIdentifier, rawPassword, expectedRole = 'student') => {
+    (rawIdentifier, rawPassword, expectedRole = 'student', remoteAccounts = []) => {
       const idTrim = rawIdentifier.trim();
       const idUpper = idTrim.toUpperCase();
       const idLower = idTrim.toLowerCase();
       const pass = rawPassword.trim();
-      const found = accounts.find(
+      const merged = [...remoteAccounts, ...accounts];
+      const found = merged.find(
         (acc) =>
-          (acc.code.toUpperCase() === idUpper ||
+          (String(acc.code || '').toUpperCase() === idUpper ||
             (acc.email && acc.email.toLowerCase() === idLower)) &&
           acc.password === pass
       );
@@ -116,6 +117,11 @@ export function useStudentSession() {
               : 'Esta cuenta es de estudiante. Ingresa desde la pestaña "Soy Estudiante".',
         };
       }
+      // Asegurar que exista en accounts locales para mantener sesión y avatar
+      setAccounts((prev) => {
+        if (prev.some((a) => a.code.toUpperCase() === found.code.toUpperCase())) return prev;
+        return [...prev, { avatarConfigured: false, ...found }];
+      });
       setActiveCode(found.code);
       return { ok: true, student: found };
     },
