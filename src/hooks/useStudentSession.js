@@ -117,6 +117,20 @@ export function useStudentSession() {
               : 'Esta cuenta es de estudiante. Ingresa desde la pestaña "Soy Estudiante".',
         };
       }
+      if (accRole === 'student' && found.status === 'paused') {
+        return {
+          ok: false,
+          error:
+            'Tu cuenta se encuentra actualmente en pausa. Todo tu progreso sigue guardado de forma segura; si deseas retomar tus clases y volver a ingresar a la plataforma, comunícate con tu profesor o con dirección para reactivar tu acceso.',
+        };
+      }
+      if (accRole === 'student' && found.status === 'retired') {
+        return {
+          ok: false,
+          error:
+            'Gracias por haber sido parte de DaniBridge Academy y por todo el camino que recorriste con nosotros. Actualmente tu cuenta se encuentra inactiva, pero las puertas de nuestra academia siempre estarán abiertas cuando decidas volver a continuar tu proceso.',
+        };
+      }
       // Asegurar que exista en accounts locales para mantener sesión y avatar
       setAccounts((prev) => {
         if (prev.some((a) => a.code.toUpperCase() === found.code.toUpperCase())) return prev;

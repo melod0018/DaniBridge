@@ -131,6 +131,13 @@ export function App() {
     [isDirector, missedLessonIds, effectiveCompletedSet, effectiveActiveLessonId]
   );
 
+  // Si un estudiante ya tenía sesión abierta y fue marcado como Pausado o Retirado en DaniCenter, cerrar sesión
+  useEffect(() => {
+    if (sbStudentRow && (sbStudentRow.status === 'paused' || sbStudentRow.status === 'retired')) {
+      logoutStudent();
+    }
+  }, [sbStudentRow, logoutStudent]);
+
   // Pop-ups diferidos al iniciar sesión (asistió vs no asistió)
   const [loginPopup, setLoginPopup] = useState(null); // { type: 'celebration'|'missed', lessonIds: [] }
   const checkedLoginRef = useRef(null);
