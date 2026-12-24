@@ -5,6 +5,7 @@ import { getLessonWorldPosition, getCrossingWorldCenter } from './data/mapGeomet
 import { useCourseProgress } from './hooks/useCourseProgress';
 import { useStudentSession } from './hooks/useStudentSession';
 import { useSupabaseBridge } from './hooks/useSupabaseBridge';
+import { supabase } from './lib/supabase';
 import { DirectorSidebar } from './components/DirectorSidebar';
 import { TopBar } from './components/TopBar';
 import { BottomBar } from './components/BottomBar';
@@ -131,12 +132,39 @@ export function App() {
     [isDirector, missedLessonIds, effectiveCompletedSet, effectiveActiveLessonId]
   );
 
-  // Si un estudiante ya tenía sesión abierta y fue marcado como Pausado o Retirado en DaniCenter, cerrar sesión
+  // Si un estudiante ya tenía sesión abierta y fue marcado como Pausado o Retirado en DaniCenter,
+  // cerrar sesión y recargar automáticamente la página para llevarlo al inicio de sesión.
   useEffect(() => {
     if (sbStudentRow && (sbStudentRow.status === 'paused' || sbStudentRow.status === 'retired')) {
       logoutStudent();
+      window.location.reload();
     }
   }, [sbStudentRow, logoutStudent]);
+
+  // Vigilar en vivo (cada 8s y al volver a la pestaña) si al estudiante activo lo pusieron en Pausado o Retirado
+  useEffect(() => {
+    if (!sbStudentRow?.id || isDirector) return undefined;
+    let cancelled = false;
+    const checkStatus = async () => {
+      const { data } = await supabase
+        .from('students')
+        .select('status')
+        .eq('id', sbStudentRow.id)
+        .maybeSingle();
+      if (!cancelled && data && (data.status === 'paused' || data.status === 'retired')) {
+        logoutStudent();
+        window.location.reload();
+      }
+    };
+    const interval = setInterval(checkStatus, 8000);
+    const onFocus = () => checkStatus();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [sbStudentRow?.id, isDirector, logoutStudent]);
 
   // Pop-ups diferidos al iniciar sesión (asistió vs no asistió)
   const [loginPopup, setLoginPopup] = useState(null); // { type: 'celebration'|'missed', lessonIds: [] }

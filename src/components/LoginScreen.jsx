@@ -9,6 +9,9 @@ import {
   Sparkles,
   Copy,
   Check,
+  PauseCircle,
+  DoorOpen,
+  X,
 } from 'lucide-react';
 import { COURSE_LEVELS } from '../data/courseData';
 import {
@@ -29,6 +32,7 @@ export function LoginScreen({
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [statusPopup, setStatusPopup] = useState(null); // { status: 'paused' | 'retired', message: string }
 
   // Estado del panel del director
   const [directorAuthed, setDirectorAuthed] = useState(false);
@@ -68,10 +72,15 @@ export function LoginScreen({
   const handleLoginSubmit = (e) => {
     e.preventDefault();
     setError('');
+    setStatusPopup(null);
     const expectedRole = mode === 'teacher' ? 'teacher' : 'student';
     const res = onLoginStudent(code, password, expectedRole);
     if (!res.ok) {
-      setError(res.error);
+      if (res.status === 'paused' || res.status === 'retired') {
+        setStatusPopup({ status: res.status, message: res.error });
+      } else {
+        setError(res.error);
+      }
     }
   };
 
@@ -246,6 +255,108 @@ export function LoginScreen({
           )}
         </div>
       </div>
+
+      {statusPopup && (
+        <div
+          onClick={() => setStatusPopup(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1000,
+            background: 'rgba(15, 23, 42, 0.62)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+            animation: 'dbPopBackdrop 220ms ease-out forwards',
+          }}
+        >
+          <style>{`
+            @keyframes dbPopBackdrop {
+              from { opacity: 0; }
+              to { opacity: 1; }
+            }
+            @keyframes dbPopCard {
+              from { opacity: 0; transform: scale(0.92) translateY(10px); }
+              to { opacity: 1; transform: scale(1) translateY(0); }
+            }
+          `}</style>
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'relative',
+              width: '100%',
+              maxWidth: 420,
+              background: '#ffffff',
+              color: '#0f172a',
+              borderRadius: 20,
+              padding: '28px 26px 24px',
+              textAlign: 'center',
+              boxShadow: '0 24px 60px rgba(15, 23, 42, 0.28)',
+              animation: 'dbPopCard 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Cerrar"
+              onClick={() => setStatusPopup(null)}
+              style={{
+                position: 'absolute',
+                top: 14,
+                right: 14,
+                background: 'transparent',
+                border: 'none',
+                color: '#64748b',
+                cursor: 'pointer',
+                padding: 4,
+                borderRadius: 8,
+              }}
+            >
+              <X size={18} />
+            </button>
+
+            <div
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: '50%',
+                margin: '0 auto 14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background:
+                  statusPopup.status === 'paused'
+                    ? 'rgba(245, 158, 11, 0.14)'
+                    : 'rgba(13, 148, 136, 0.14)',
+                color: statusPopup.status === 'paused' ? '#d97706' : '#0d9488',
+              }}
+            >
+              {statusPopup.status === 'paused' ? (
+                <PauseCircle size={30} strokeWidth={2.1} />
+              ) : (
+                <DoorOpen size={28} strokeWidth={2.1} />
+              )}
+            </div>
+
+            <h3 style={{ margin: '0 0 10px', fontSize: 20, fontWeight: 700, color: '#0f172a' }}>
+              {statusPopup.status === 'paused' ? 'Cuenta en pausa' : 'Cuenta inactiva'}
+            </h3>
+            <p style={{ margin: '0 0 22px', fontSize: 14.5, lineHeight: 1.6, color: '#475569' }}>
+              {statusPopup.message}
+            </p>
+            <button
+              type="button"
+              className="db-btn db-btn--primary db-btn--full"
+              onClick={() => setStatusPopup(null)}
+            >
+              Entendido
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

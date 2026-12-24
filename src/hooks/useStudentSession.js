@@ -120,6 +120,7 @@ export function useStudentSession() {
       if (accRole === 'student' && found.status === 'paused') {
         return {
           ok: false,
+          status: 'paused',
           error:
             'Tu cuenta se encuentra actualmente en pausa. Todo tu progreso sigue guardado de forma segura; si deseas retomar tus clases y volver a ingresar a la plataforma, comunícate con tu profesor o con dirección para reactivar tu acceso.',
         };
@@ -127,6 +128,7 @@ export function useStudentSession() {
       if (accRole === 'student' && found.status === 'retired') {
         return {
           ok: false,
+          status: 'retired',
           error:
             'Gracias por haber sido parte de DaniBridge Academy y por todo el camino que recorriste con nosotros. Actualmente tu cuenta se encuentra inactiva, pero las puertas de nuestra academia siempre estarán abiertas cuando decidas volver a continuar tu proceso.',
         };
