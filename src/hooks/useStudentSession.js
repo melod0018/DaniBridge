@@ -133,6 +133,14 @@ export function useStudentSession() {
             'Gracias por haber sido parte de DaniBridge Academy y por todo el camino que recorriste con nosotros. Actualmente tu cuenta se encuentra inactiva, pero las puertas de nuestra academia siempre estarán abiertas cuando decidas volver a continuar tu proceso.',
         };
       }
+      if (accRole === 'teacher' && found.active === false) {
+        return {
+          ok: false,
+          status: 'teacher_retired',
+          error:
+            'Gracias por tu dedicación, compromiso y por todo el impacto positivo que dejaste en nuestros estudiantes durante tu paso por DaniBridge Academy. Actualmente tu acceso como docente se encuentra desactivado. Te deseamos mucho éxito en tus próximos proyectos.',
+        };
+      }
       // Asegurar que exista en accounts locales para mantener sesión y avatar
       setAccounts((prev) => {
         if (prev.some((a) => a.code.toUpperCase() === found.code.toUpperCase())) return prev;

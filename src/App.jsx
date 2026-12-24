@@ -166,6 +166,42 @@ export function App() {
     };
   }, [sbStudentRow?.id, isDirector, logoutStudent]);
 
+  // Vigilar en vivo (cada 8s y al volver a la pestaña) si al docente activo lo retiraron en DaniCenter
+  const sbTeacherRow = !isDirector && currentStudent?.role === 'teacher'
+    ? sbTeachers.find((t) => String(t.code || '').toUpperCase() === String(currentStudent.code || '').toUpperCase()) || null
+    : null;
+
+  useEffect(() => {
+    if (sbTeacherRow && sbTeacherRow.active === false) {
+      logoutStudent();
+      window.location.reload();
+    }
+  }, [sbTeacherRow, logoutStudent]);
+
+  useEffect(() => {
+    if (!sbTeacherRow?.id || isDirector) return undefined;
+    let cancelled = false;
+    const checkTeacher = async () => {
+      const { data } = await supabase
+        .from('teachers')
+        .select('active')
+        .eq('id', sbTeacherRow.id)
+        .maybeSingle();
+      if (!cancelled && data && data.active === false) {
+        logoutStudent();
+        window.location.reload();
+      }
+    };
+    const interval = setInterval(checkTeacher, 8000);
+    const onFocus = () => checkTeacher();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [sbTeacherRow?.id, isDirector, logoutStudent]);
+
   // Pop-ups diferidos al iniciar sesión (asistió vs no asistió)
   const [loginPopup, setLoginPopup] = useState(null); // { type: 'celebration'|'missed', lessonIds: [] }
   const checkedLoginRef = useRef(null);

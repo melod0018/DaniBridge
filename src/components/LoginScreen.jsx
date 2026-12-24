@@ -76,7 +76,11 @@ export function LoginScreen({
     const expectedRole = mode === 'teacher' ? 'teacher' : 'student';
     const res = onLoginStudent(code, password, expectedRole);
     if (!res.ok) {
-      if (res.status === 'paused' || res.status === 'retired') {
+      if (
+        res.status === 'paused' ||
+        res.status === 'retired' ||
+        res.status === 'teacher_retired'
+      ) {
         setStatusPopup({ status: res.status, message: res.error });
       } else {
         setError(res.error);
@@ -289,13 +293,14 @@ export function LoginScreen({
             style={{
               position: 'relative',
               width: '100%',
-              maxWidth: 420,
-              background: '#ffffff',
-              color: '#0f172a',
+              maxWidth: 440,
+              background: '#1b2236',
+              border: '1px solid rgba(148, 163, 184, 0.18)',
+              color: '#f1f5f9',
               borderRadius: 20,
-              padding: '28px 26px 24px',
+              padding: '30px 28px 26px',
               textAlign: 'center',
-              boxShadow: '0 24px 60px rgba(15, 23, 42, 0.28)',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5)',
               animation: 'dbPopCard 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
             }}
           >
@@ -309,7 +314,7 @@ export function LoginScreen({
                 right: 14,
                 background: 'transparent',
                 border: 'none',
-                color: '#64748b',
+                color: '#94a3b8',
                 cursor: 'pointer',
                 padding: 4,
                 borderRadius: 8,
@@ -323,15 +328,15 @@ export function LoginScreen({
                 width: 56,
                 height: 56,
                 borderRadius: '50%',
-                margin: '0 auto 14px',
+                margin: '0 auto 16px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 background:
                   statusPopup.status === 'paused'
-                    ? 'rgba(245, 158, 11, 0.14)'
-                    : 'rgba(13, 148, 136, 0.14)',
-                color: statusPopup.status === 'paused' ? '#d97706' : '#0d9488',
+                    ? 'rgba(245, 158, 11, 0.16)'
+                    : 'rgba(110, 196, 180, 0.16)',
+                color: statusPopup.status === 'paused' ? '#f59e0b' : '#6ec4b4',
               }}
             >
               {statusPopup.status === 'paused' ? (
@@ -341,16 +346,31 @@ export function LoginScreen({
               )}
             </div>
 
-            <h3 style={{ margin: '0 0 10px', fontSize: 20, fontWeight: 700, color: '#0f172a' }}>
-              {statusPopup.status === 'paused' ? 'Cuenta en pausa' : 'Cuenta inactiva'}
+            <h3 style={{ margin: '0 0 12px', fontSize: 21, fontWeight: 700, color: '#ffffff' }}>
+              {statusPopup.status === 'paused'
+                ? 'Cuenta en pausa'
+                : statusPopup.status === 'teacher_retired'
+                ? 'Acceso desactivado'
+                : 'Cuenta inactiva'}
             </h3>
-            <p style={{ margin: '0 0 22px', fontSize: 14.5, lineHeight: 1.6, color: '#475569' }}>
+            <p style={{ margin: '0 0 24px', fontSize: 14.5, lineHeight: 1.65, color: '#cbd5e1' }}>
               {statusPopup.message}
             </p>
             <button
               type="button"
-              className="db-btn db-btn--primary db-btn--full"
               onClick={() => setStatusPopup(null)}
+              style={{
+                width: '100%',
+                padding: '12px 16px',
+                borderRadius: 10,
+                border: 'none',
+                background: '#6ec4b4',
+                color: '#0f172a',
+                fontSize: 14.5,
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 6px 20px rgba(110, 196, 180, 0.28)',
+              }}
             >
               Entendido
             </button>
