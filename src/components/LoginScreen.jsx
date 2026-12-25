@@ -32,6 +32,7 @@ export function LoginScreen({
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [statusPopup, setStatusPopup] = useState(null); // { status: 'paused' | 'retired', message: string }
 
   // Estado del panel del director
@@ -69,22 +70,28 @@ export function LoginScreen({
     setTimeout(() => setCopiedCode(null), 1800);
   };
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
     setStatusPopup(null);
-    const expectedRole = mode === 'teacher' ? 'teacher' : 'student';
-    const res = onLoginStudent(code, password, expectedRole);
-    if (!res.ok) {
-      if (
-        res.status === 'paused' ||
-        res.status === 'retired' ||
-        res.status === 'teacher_retired'
-      ) {
-        setStatusPopup({ status: res.status, message: res.error });
-      } else {
-        setError(res.error);
+    setSubmitting(true);
+    try {
+      const expectedRole = mode === 'teacher' ? 'teacher' : 'student';
+      const res = await onLoginStudent(code, password, expectedRole);
+      if (!res?.ok) {
+        if (
+          res?.status === 'paused' ||
+          res?.status === 'retired' ||
+          res?.status === 'teacher_retired'
+        ) {
+          setStatusPopup({ status: res.status, message: res.error });
+        } else {
+          setError(res?.error || 'Correo, código o contraseña incorrectos.');
+        }
       }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -227,8 +234,18 @@ export function LoginScreen({
 
               {error && <div className="db-form-error">{error}</div>}
 
-              <button type="submit" className="db-btn db-btn--primary db-btn--full db-btn--lg">
-                <span>{mode === 'teacher' ? 'Entrar como Profesor' : 'Entrar a DaniBridge'}</span>
+              <button
+                type="submit"
+                className="db-btn db-btn--primary db-btn--full db-btn--lg"
+                disabled={submitting}
+              >
+                <span>
+                  {submitting
+                    ? 'Verificando...'
+                    : mode === 'teacher'
+                    ? 'Entrar como Profesor'
+                    : 'Entrar a DaniBridge'}
+                </span>
                 <ArrowRight size={16} />
               </button>
             </form>

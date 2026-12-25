@@ -84,12 +84,9 @@ export function App() {
     currentStudent,
     currentAvatar,
     needsOnboarding,
-    loginStudent,
+    setAuthenticatedUser,
     logoutStudent,
     saveStudentAvatar,
-    verifyDirector,
-    createStudentAccount,
-    deleteStudentAccount,
   } = useStudentSession();
 
   const {
@@ -121,15 +118,20 @@ export function App() {
   const {
     directorSession,
     directorAuthError,
+    portalToken,
     sbTeachers,
     sbGroups,
     sbStudents,
     sbSessions,
     sbAttendance,
     sbPromotions,
+    refreshData,
+    loginPortalUser,
+    logoutPortalUser,
     loginDirectorWithGoogle,
     logoutDirectorGoogle,
     confirmPromotion,
+    saveStudentAvatarRemote,
     clearPendingCelebrations,
     clearPendingMissed,
     markClassWatched,
@@ -194,75 +196,36 @@ export function App() {
     [isDirector, missedLessonIds, effectiveCompletedSet, effectiveActiveLessonId]
   );
 
-  // Si un estudiante ya tenía sesión abierta y fue marcado como Pausado o Retirado en DaniCenter,
-  // cerrar sesión y recargar automáticamente la página para llevarlo al inicio de sesión.
-  useEffect(() => {
-    if (sbStudentRow && (sbStudentRow.status === 'paused' || sbStudentRow.status === 'retired')) {
-      logoutStudent();
-      window.location.reload();
-    }
-  }, [sbStudentRow, logoutStudent]);
+  // Vigilar en vivo (cada 10s y al volver a la pestaña) mediante RPC segura si el estudiante o docente fue pausado/retirado
+  const handleSecureLogout = useCallback(() => {
+    logoutPortalUser();
+    logoutStudent();
+  }, [logoutPortalUser, logoutStudent]);
 
-  // Vigilar en vivo (cada 8s y al volver a la pestaña) si al estudiante activo lo pusieron en Pausado o Retirado
   useEffect(() => {
-    if (!sbStudentRow?.id || isDirector) return undefined;
+    if (isDirector || !currentStudent) return undefined;
+    // Si había sesión vieja sin token de servidor tras activar blindaje, pedir nuevo login limpio
+    if (!portalToken) {
+      logoutStudent();
+      return undefined;
+    }
     let cancelled = false;
-    const checkStatus = async () => {
-      const { data } = await supabase
-        .from('students')
-        .select('status')
-        .eq('id', sbStudentRow.id)
-        .maybeSingle();
-      if (!cancelled && data && (data.status === 'paused' || data.status === 'retired')) {
+    const pollSession = async () => {
+      const res = await refreshData();
+      if (!cancelled && res?.revoked) {
         logoutStudent();
         window.location.reload();
       }
     };
-    const interval = setInterval(checkStatus, 8000);
-    const onFocus = () => checkStatus();
+    const interval = setInterval(pollSession, 10000);
+    const onFocus = () => pollSession();
     window.addEventListener('focus', onFocus);
     return () => {
       cancelled = true;
       clearInterval(interval);
       window.removeEventListener('focus', onFocus);
     };
-  }, [sbStudentRow?.id, isDirector, logoutStudent]);
-
-  // Vigilar en vivo (cada 8s y al volver a la pestaña) si al docente activo lo retiraron en DaniCenter
-  const sbTeacherRow = !isDirector && currentStudent?.role === 'teacher'
-    ? sbTeachers.find((t) => String(t.code || '').toUpperCase() === String(currentStudent.code || '').toUpperCase()) || null
-    : null;
-
-  useEffect(() => {
-    if (sbTeacherRow && sbTeacherRow.active === false) {
-      logoutStudent();
-      window.location.reload();
-    }
-  }, [sbTeacherRow, logoutStudent]);
-
-  useEffect(() => {
-    if (!sbTeacherRow?.id || isDirector) return undefined;
-    let cancelled = false;
-    const checkTeacher = async () => {
-      const { data } = await supabase
-        .from('teachers')
-        .select('active')
-        .eq('id', sbTeacherRow.id)
-        .maybeSingle();
-      if (!cancelled && data && data.active === false) {
-        logoutStudent();
-        window.location.reload();
-      }
-    };
-    const interval = setInterval(checkTeacher, 8000);
-    const onFocus = () => checkTeacher();
-    window.addEventListener('focus', onFocus);
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-      window.removeEventListener('focus', onFocus);
-    };
-  }, [sbTeacherRow?.id, isDirector, logoutStudent]);
+  }, [isDirector, currentStudent, portalToken, refreshData, logoutStudent]);
 
   // Pop-ups diferidos al iniciar sesión (asistió vs no asistió)
   const [loginPopup, setLoginPopup] = useState(null); // { type: 'celebration'|'missed', lessonIds: [] }
@@ -286,14 +249,14 @@ export function App() {
   }, [sbStudentRow]);
 
   const handleLoginWithRemote = useCallback(
-    (rawId, rawPass, expectedRole) => {
-      const remoteAccounts = [
-        ...sbStudents.map((s) => ({ ...s, role: 'student', avatarConfigured: s.avatar_configured })),
-        ...sbTeachers.map((t) => ({ ...t, role: 'teacher', level: 'Todos los niveles', avatarConfigured: true })),
-      ];
-      return loginStudent(rawId, rawPass, expectedRole, remoteAccounts);
+    async (rawId, rawPass, expectedRole) => {
+      const res = await loginPortalUser(rawId, rawPass, expectedRole);
+      if (res.ok && res.user) {
+        setAuthenticatedUser(res.user);
+      }
+      return res;
     },
-    [loginStudent, sbStudents, sbTeachers]
+    [loginPortalUser, setAuthenticatedUser]
   );
   const [teacherMode, setTeacherMode] = useState('full'); // 'full' | 'simulate'
   const [viewedLevelId, setViewedLevelId] = useState('starter-kit');
@@ -631,9 +594,10 @@ export function App() {
           saveRef={avatarSaveRef}
           onSave={(cfg, name) => {
             saveStudentAvatar(cfg, name);
+            saveStudentAvatarRemote(name, cfg);
             setActiveTab('puente');
           }}
-          onLogout={() => guardAvatarExit(logoutStudent)}
+          onLogout={() => guardAvatarExit(handleSecureLogout)}
         />
 
         {pendingExitAction && (
@@ -778,13 +742,18 @@ export function App() {
           isOnboarding={false}
           onDirtyChange={setAvatarDirty}
           saveRef={avatarSaveRef}
-          onSave={(cfg, name) => saveStudentAvatar(cfg, name)}
+          onSave={(cfg, name) => {
+            saveStudentAvatar(cfg, name);
+            if (!isDirector && currentStudent?.role === 'student') {
+              saveStudentAvatarRemote(name, cfg);
+            }
+          }}
           onLogout={() =>
             guardAvatarExit(() => {
               if (isDirector) {
                 logoutDirectorGoogle();
               } else {
-                logoutStudent();
+                handleSecureLogout();
               }
               setActiveTab('puente');
             })
